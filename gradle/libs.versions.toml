@@ -22,7 +22,7 @@ appcompat = "1.8.0"
 cardview = "1.0.0"
 constraintlayout = "2.2.2"
 coreKtx = "1.19.1"
-lifecycle = "2.11.0"
+lifecycle = "2.11.1"
 multidex = "2.0.1"
 navigation = "2.10.2"
 recyclerview = "1.4.0"
@@ -32,7 +32,7 @@ compose = "1.12.1"
 composeBom = "2026.09.00"
 hiltNavigationCompose = "1.4.0"
 material = "1.14.0" # View-based Material
-material3 = "1.4.0"
+material3 = "1.5.0"
 materialIconsExtended = "1.7.8"
 
 # Google Maps & Places
@@ -49,8 +49,8 @@ wear = "1.4.0"
 wearable = "2.9.0"
 
 # Dependency Injection
-dagger = "2.60.1"
-hilt = "2.60.1"
+dagger = "2.61"
+hilt = "2.61"
 
 # Testing
 espresso = "3.7.0"
@@ -62,7 +62,7 @@ androidxTestRules = "1.7.0"
 truth = "1.4.5"
 turbine = "1.2.1"
 uiautomator = "2.4.1"
-mockk = "1.14.12"
+mockk = "1.14.13"
 
 # Firebase
 firebaseBom = "35.2.0"
