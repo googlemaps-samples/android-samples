@@ -12,7 +12,7 @@ javaVersion = "17"
 kotlin = "2.5.0"
 kotlinxCoroutinesTest = "1.11.0"
 kotlinxDatetime = "0.8.0"
-ksp = "2.3.14"
+ksp = "2.3.15"
 
 # AndroidX Core & Jetpack
 activity = "1.13.0"
@@ -29,7 +29,7 @@ recyclerview = "1.4.0"
 
 # Jetpack Compose
 compose = "1.12.1"
-composeBom = "2026.09.00"
+composeBom = "2026.12.00"
 hiltNavigationCompose = "1.4.0"
 material = "1.14.0" # View-based Material
 material3 = "1.5.0"
