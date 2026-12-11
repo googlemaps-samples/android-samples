@@ -26,7 +26,7 @@ Located in:
 | `lite_demo` | Lite Mode Map | `GoogleMapOptions.liteMode(true)`, `MapView`, snapshot interaction | `LiteDemoActivity.java` | `LiteDemoActivity.kt` |
 | `lite_list_demo` | Lite Maps in List | `RecyclerView`, `MapView` recycled in ViewHolders, `setMapLocation()` | `LiteListDemoActivity.java` | `LiteListDemoActivity.kt` |
 | `location_source_demo` | Custom Location Source | `setLocationSource()`, `LocationSource.OnLocationChangedListener` | `LocationSourceDemoActivity.java` | `LocationSourceDemoActivity.kt` |
-| `marker_close_on_click` | Marker Click Behavior | `setOnMarkerClickListener()`, consuming click events, popup handling | `MarkerCloseOnClickDemoActivity.java` | `MarkerCloseOnClickDemoActivity.kt` |
+| `marker_close_on_click` | Marker Click Behavior | `setOnMarkerClickListener()`, consuming click events, popup handling | `MarkerCloseInfoWindowOnRetapDemoActivity.java` | `MarkerCloseInfoWindowOnRetapDemoActivity.kt` |
 | `marker_demo` | Advanced Markers | `MarkerOptions`, `icon(BitmapDescriptor)`, `anchor()`, `draggable()`, `InfoWindowAdapter` | `MarkerDemoActivity.java` | `MarkerDemoActivity.kt` |
 | `multi_map` | Multi-Map Viewport | Multiple `SupportMapFragment` instances in a single Activity | `MultiMapDemoActivity.java` | `MultiMapDemoActivity.kt` |
 | `my_location` | Device Location Layer | `setMyLocationEnabled()`, location runtime permissions, `MyLocationButton` | `MyLocationDemoActivity.java` | `MyLocationDemoActivity.kt` |
@@ -57,13 +57,4 @@ Located in:
 - Java Snippets: `:snippets:java-app` (`snippets/java-app/src/main/java/com/example/snippets/java/snippets/`)
 - Kotlin Snippets: `:snippets:kotlin-app` (`snippets/kotlin-app/src/main/java/com/example/snippets/kotlin/snippets/`)
 
-| Snippet Group | Target File | Key Documented Region Tags |
-| :--- | :--- | :--- |
-| **Map Initialization** | `MapInitSnippets` | `maps_android_mapsactivity`, `maps_android_mapfragment`, `maps_android_mapview_lifecycle`, `maps_android_map_options`, `maps_android_map_type`, `maps_android_maps_initializer` |
-| **Camera Controls** | `CameraSnippets` | `maps_android_camera_move`, `maps_android_camera_animate`, `maps_android_camera_zoom`, `maps_android_camera_bounds`, `maps_android_camera_position`, `maps_android_camera_clamping` |
-| **Markers** | `MarkerSnippets` | `maps_android_markers_add`, `maps_android_markers_icon_vector`, `maps_android_markers_icon_bitmap`, `maps_android_markers_draggable`, `maps_android_markers_infowindow`, `maps_android_markers_custom_infowindow` |
-| **Shapes & Lines** | `ShapesSnippets` | `maps_android_polylines_add`, `maps_android_polylines_style`, `maps_android_polygons_add`, `maps_android_polygons_holes`, `maps_android_circles_add` |
-| **Layers & GeoData** | `UtilsSnippets` | `maps_android_utils_geojson_add`, `maps_android_utils_geojson_style`, `maps_android_utils_kml_add`, `maps_android_utils_kml_remove_layer`, `maps_android_utils_heatmaps_add`, `maps_android_utils_heatmaps_gradient`, `maps_android_utils_clustering_add` |
-| **Dataset Styling** | `DatasetLayerSnippets` | `maps_android_datasets_get_layer`, `maps_android_datasets_style_feature`, `maps_android_datasets_click_listener` |
-| **Street View** | `StreetViewSnippets` | `maps_android_streetview_launch`, `maps_android_streetview_location`, `maps_android_streetview_camera`, `maps_android_streetview_events` |
-| **Events & Gestures** | `EventsSnippets` | `maps_android_events_click`, `maps_android_events_longclick`, `maps_android_events_camera_idle`, `maps_android_events_poi_click` |
+For the authoritative, up-to-date list of all documentation snippets and their exact region tags, consult [`snippets/CATALOG.md`](../../../snippets/CATALOG.md).

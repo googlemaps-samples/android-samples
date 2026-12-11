@@ -1,6 +1,6 @@
 # Test-Driven Development (TDD) & Android Maps Robolectric Testing
 
-This guide details the testing philosophy, Test-Driven Development (TDD) workflow, and integration recipes using the [**Android Maps Testing Toolkit (`android-maps-robolectric`)**](https://github.com/dkhawk/android-maps-robolectric) for fast, headless JVM testing of Google Maps SDK components without physical devices or emulator farms.
+This guide details the testing philosophy, Test-Driven Development (TDD) workflow, and integration recipes using the [**Android Maps Testing Toolkit (`android-maps-testing`)**](https://github.com/googlemaps/android-maps-testing) for fast, headless JVM testing of Google Maps SDK components without physical devices or emulator farms.
 
 ---
 
@@ -41,19 +41,19 @@ Translate requirements into concrete, falsifiable journeys:
 - **CUJ-4 (Clamping & Bounds)**: When user navigates, camera panning is clamped strictly within the authorized service area bounds.
 
 ### Stage 3: Build Implementation Tests First (TDD)
-Before writing Activity or ViewModel code, implement test cases for each CUJ using `android-maps-robolectric`.
+Before writing Activity or ViewModel code, implement test cases for each CUJ using `android-maps-testing`.
 
 ---
 
-## 3. Setting Up `android-maps-robolectric`
+## 3. Setting Up `android-maps-testing`
 
-The [`dkhawk/android-maps-robolectric`](https://github.com/dkhawk/android-maps-robolectric) library provides high-fidelity Robolectric shadows for the Google Maps SDK, bypassing Google Play Services dependencies and OpenGL hardware requirements.
+The [`googlemaps/android-maps-testing`](https://github.com/googlemaps/android-maps-testing) library provides high-fidelity Robolectric shadows for the Google Maps SDK, bypassing Google Play Services dependencies and OpenGL hardware requirements.
 
 In `build.gradle.kts`:
 ```kotlin
 dependencies {
-    // Android Maps Robolectric Shadows & Toolkit
-    testImplementation("com.google.android.maps.robolectric:shadows:1.1.0-rc01")
+    // Android Maps Testing Toolkit (Robolectric Shadows)
+    testImplementation("com.google.maps.android:maps-testing-robolectric:1.0.0-rc03")
     testImplementation("org.robolectric:robolectric:4.16.1")
     testImplementation("com.google.truth:truth:1.4.2")
     testImplementation("androidx.test:core:1.6.1")
@@ -231,7 +231,7 @@ The **`:golden-testing`** module solves this by setting `MAP_TYPE_NONE` and inje
 ### Setup
 ```kotlin
 dependencies {
-    testImplementation("com.google.android.maps.testing:golden:1.1.0-rc01")
+    testImplementation("com.google.maps.android:maps-testing-golden:1.0.0-rc03")
 }
 ```
 
@@ -297,7 +297,7 @@ For scenarios where rigid pixel comparisons are too brittle (e.g. minor GPU anti
 ### Setup
 ```kotlin
 dependencies {
-    androidTestImplementation("com.google.android.maps.testing:visual:1.1.0-rc01")
+    androidTestImplementation("com.google.maps.android:maps-testing-visual:1.0.0-rc03")
 }
 ```
 
@@ -314,9 +314,12 @@ flowchart TD
     Capture["1. Capture Map Screenshot"] --> Diff["2. Fast Local Pixel Diff (< tolerance)"]
     Diff -->|Passed| Pass["Test PASSED (Zero Network / Zero Quota)"]
     Diff -->|Failed| AI["3. Gemini Flash Multimodal Semantic Evaluation"]
-    AI -->|Valid Semantic Change| Approve["Test PASSED (Auto-Update Golden Baseline)"]
+    AI -->|Valid Semantic Change| Approve["Test PASSED (Flag for Manual Baseline Review)"]
     AI -->|Visual Regression Detected| Fail["Test FAILED (Regression Reported)"]
 ```
+
+> [!NOTE]
+> Avoid auto-updating golden baselines on AI approval—if the model misjudges a subtle visual regression, it would silently overwrite the ground truth. Prefer flagging the diff for explicit manual review and baseline re-recording.
 
 ```kotlin
 @Test

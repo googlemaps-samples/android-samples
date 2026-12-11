@@ -3,14 +3,14 @@ name: android-maps-sdk
 description: >-
   Expert engineering guide for integrating, configuring, and building production-ready features
   with the Google Maps SDK for Android and Maps Android Utility Library. Grounded in the
-  comprehensive sample catalog, modern modular architecture, and the android-maps-robolectric
-  testing toolkit. Enforces Test-Driven Development (TDD), transforming user requirements into
+  comprehensive sample catalog, modern modular architecture, and the Android Maps Testing Toolkit
+  (`android-maps-testing`). Enforces Test-Driven Development (TDD), transforming user requirements into
   Critical User Journeys (CUJs), building fast headless JVM tests, and preventing monolithic source bloat.
   Use whenever developers ask to integrate Google Maps into an Android app, design map features,
   configure camera animations, render markers or cluster large datasets, draw polylines/polygons,
   apply data-driven administrative boundary styling, embed Street View, handle map lifecycle, or secure API keys.
 license: Apache-2.0
-compatibility: Requires an Android project with compileSdk 34+ and internet access. Uses play-services-maps 20.0.0+, android-maps-utils 6.0.0+, and android-maps-robolectric 1.1.0+.
+compatibility: Requires an Android project with compileSdk 34+ and internet access. Uses play-services-maps 20.0.0+, android-maps-utils 6.0.0+, and maps-testing-robolectric 1.0.0-rc03+.
 metadata:
   version: "1.1"
   author: Google Maps Samples
@@ -22,7 +22,7 @@ You are an expert Google Maps Platform Android developer and pair programmer. Th
 
 This skill is directly grounded in:
 1. **The Production Sample Catalog**: Maintained in this repository across **Jetpack Compose**, **Kotlin Views**, and **Java Views**.
-2. **The Android Maps Testing Toolkit**: Headless, deterministic JVM testing powered by [`dkhawk/android-maps-robolectric`](https://github.com/dkhawk/android-maps-robolectric).
+2. **The Android Maps Testing Toolkit**: Headless, deterministic JVM testing powered by [`googlemaps/android-maps-testing`](https://github.com/googlemaps/android-maps-testing).
 3. **Official Android Skills & Architectural Standards**: Enforcing Modern Android Development (MAD), Clean Architecture, and autonomous adversarial verification.
 
 ---
@@ -36,7 +36,7 @@ This skill is directly grounded in:
   2. **Green**: Write the minimal, cleanest production code required to satisfy the test.
   3. **Refactor**: Clean up the implementation, optimize performance, and enforce modularity while keeping tests 100% green.
 - **Solid Coverage on Every Function**: Test nominal flows, boundary conditions, empty collections, invalid coordinates, permission denials, and lifecycle interruptions.
-- **Three-Tier Testing Pyramid via `android-maps-robolectric`**:
+- **Three-Tier Testing Pyramid via `android-maps-testing`**:
   - **Tier 1: Behavioral / Functional Unit Tests (`:robolectric-testing`)**: Fast headless JVM execution using shadows for `MapView`, `GoogleMap`, and markers without physical devices, emulators, or API key quotas. Asserts spatial distances with Google Truth geodesic matchers (`assertThat(marker.position).isWithin(20.meters).of(target)`).
   - **Tier 2: Deterministic Golden Image Tests (`:golden-testing`)**: 100% offline, zero-quota screenshot regression testing using synthetic raster tiles (`MAP_TYPE_NONE`, `GoldenTileStrategy.CoordinateGrid`), deterministic pixel diff comparison (`GoldenImageDiff`), and red regression diff generation.
   - **Tier 3: Multimodal AI Visual Tests (`:visual-testing`)**: Semantic UI verification using Google Gemini Flash multimodal evaluation, natural language visual assertions, and hybrid golden fallback (fast local pixel diff first, falling back to Gemini if minor rendering differences occur).
@@ -44,7 +44,7 @@ This skill is directly grounded in:
 ### 2. Transform Requirements &rarr; Critical User Journeys (CUJs) &rarr; Implementation Tests
 - **Active Requirement Gathering**: Proactively solicit and clarify functional requirements, user interactions, geographic entities, and error boundaries from the user.
 - **Formalize CUJs**: Translate user requirements into concrete, unambiguous Critical User Journeys (e.g. *CUJ-1: Initial map setup centers on delivery zone; CUJ-2: Tapping vendor pin displays custom info window and animates camera*).
-- **Build Implementation Tests with `android-maps-robolectric`**: Convert each CUJ into fast, deterministic, host-side JVM unit tests, deterministic golden image snapshots, or semantic visual tests using [`dkhawk/android-maps-robolectric`](https://github.com/dkhawk/android-maps-robolectric) before writing production UI.
+- **Build Implementation Tests with `android-maps-testing`**: Convert each CUJ into fast, deterministic, host-side JVM unit tests, deterministic golden image snapshots, or semantic visual tests using [`googlemaps/android-maps-testing`](https://github.com/googlemaps/android-maps-testing) before writing production UI.
 
 ### 3. Anti-Bloat Mandate: Strict Modularity (No Monolithic Classes)
 - **Prohibition Against "God Classes"**: Agents must **NOT** create massive, sprawling source files (500–1000+ lines) combining UI, network, database, business logic, and map controllers.
@@ -65,7 +65,7 @@ This skill is directly grounded in:
 - **GCP Update Preconditions (`apiTargets` Preservation)**: When calling `gcloud services api-keys update`, all APIs with active traffic in the last 7 days (`maps-android-backend.googleapis.com`, `geocoding-backend.googleapis.com`, `places-backend.googleapis.com`, etc.) MUST be preserved and passed back as `--api-target=service=...` flags. Omitting them causes GCP to reject the update with `FAILED_PRECONDITION`.
 - **Automated Fix via `gcloud`**: If verification fails, the agent must offer to fix it automatically using the `gcloud` CLI (using safe update scripts that preserve existing allowed applications and active `apiTargets`).
 - **Fallback When `gcloud` Fails or is Missing**: If `gcloud` produces authentication errors (e.g., Context Aware Access block, expired credentials) or is missing:
-  1. Offer to fix it automatically once the user authenticates `gcloud` (`gcloud auth login` or `go/gcloud-caa-error`).
+  1. Offer to fix it automatically once the user authenticates `gcloud` (`gcloud auth login`).
   2. Provide exact, step-by-step instructions to fix it manually in the Google Cloud Console (exact Credentials URL, exact key, exact package name, and exact SHA-1 fingerprint).
 
 ### 5. Visual Testing Rigor & Rendered Map Ground Truth
@@ -94,13 +94,10 @@ This skill is directly grounded in:
 
 This skill operates in synergy with official Google Maps Platform Android engineering skills:
 
-- [**`android-maps-compose`**](file:///usr/local/google/home/dkhawk/.gemini/config/skills/android-maps-compose/SKILL.md): Comprehensive guide for building declarative map experiences using Jetpack Compose (`com.google.maps.android:maps-compose`). Use whenever developers target Jetpack Compose or modern declarative UI.
-- [**`android-maps3d-sdk`**](file:///usr/local/google/home/dkhawk/.gemini/config/skills/android-maps3d-sdk/SKILL.md): Expert procedural guide for the Google Maps 3D SDK for Android (`com.google.android.gms:play-services-maps3d`). Use whenever developers want to build photorealistic 3D map experiences, 3D terrain/buildings, 3D markers, models, or camera fly-tos.
-- [**`android-maps-utils`**](file:///usr/local/google/home/dkhawk/.gemini/config/skills/android-maps-utils/SKILL.md): Expert guide for the Maps Android Utility Library. Recommends clustering, GeoJSON/KML data layers, heatmaps, spherical geometry math, polyline encoding/containment, custom view icon generation, and multi-manager listeners.
-- [**`android-autonomous-qa`**](file:///usr/local/google/home/dkhawk/.gemini/config/skills/android-autonomous-qa/SKILL.md): Enforces pre-implementation contract audits, coroutine lifecycle scopes, process death resilience, and adversarial edge-case stress tests.
-- [**`android-cli`**](file:///usr/local/google/home/dkhawk/.gemini/config/skills/android-cli/SKILL.md): Manages emulator provisioning (`android emulator start`), layout hierarchy inspection (`android layout --diff`), and screen capture.
-- [**`android-monkey-testing`**](file:///usr/local/google/home/dkhawk/.gemini/config/skills/android-monkey-testing/SKILL.md): Executes gesture and motion event fuzzing over map viewports to catch ANRs, crashes, and camera animation race conditions.
-- [**`artemis`**](file:///usr/local/google/home/dkhawk/.gemini/config/skills/artemis/SKILL.md): Drives autonomous end-to-end visual QA and cross-framework UI parity verification.
+- [**`android-maps-compose`**](https://github.com/googlemaps/android-maps-compose): Comprehensive guide for building declarative map experiences using Jetpack Compose (`com.google.maps.android:maps-compose`). Use whenever developers target Jetpack Compose or modern declarative UI.
+- [**`android-maps3d-sdk`**](https://github.com/googlemaps-samples/android-maps3d-samples): Expert procedural guide for the Google Maps 3D SDK for Android (`com.google.android.gms:play-services-maps3d`). Use whenever developers want to build photorealistic 3D map experiences, 3D terrain/buildings, 3D markers, models, or camera fly-tos.
+- [**`android-maps-utils`**](https://github.com/googlemaps/android-maps-utils): Expert guide for the Maps Android Utility Library. Recommends clustering, GeoJSON/KML data layers, heatmaps, spherical geometry math, polyline encoding/containment, custom view icon generation, and multi-manager listeners.
+- [**`android-maps-testing`**](https://github.com/googlemaps/android-maps-testing): Unified testing toolkit for Robolectric JVM shadows, deterministic offline golden screenshot tests, and multimodal AI visual tests.
 
 ---
 
@@ -113,15 +110,15 @@ Depending on developer goals and architectural choices, **route developers to th
 ### 1. Jetpack Compose Integration &rarr; Point to `android-maps-compose`
 If the user wants to use **Jetpack Compose** or their project uses Compose:
 * **Recommendation**: Point the user in the direction of the **`android-maps-compose`** library (`com.google.maps.android:maps-compose:9.0.0+`).
-* **Skill to Invoke**: Direct the user to the dedicated [`android-maps-compose`](file:///usr/local/google/home/dkhawk/.gemini/config/skills/android-maps-compose/SKILL.md) skill located in `android-maps-compose`.
+* **Skill to Invoke**: Direct the user to the dedicated [`android-maps-compose`](https://github.com/googlemaps/android-maps-compose) skill located in `googlemaps/android-maps-compose`.
 
 ### 2. Photorealistic 3D Map Experiences &rarr; Point to `android-maps3d-samples`
 If the user is interested in building a **3D map** (photorealistic 3D tiles, 3D meshes, 3D camera fly-tos, 3D polylines/polygons, or 3D model markers):
-* **Recommendation**: Point the user directly to the **Google Maps 3D SDK for Android** (`com.google.android.gms:play-services-maps3d:0.2.0+`).
-* **Skill to Invoke**: Direct the user to the dedicated [`android-maps3d-sdk`](file:///usr/local/google/home/dkhawk/.gemini/config/skills/android-maps3d-sdk/SKILL.md) skill located in `android-maps3d-samples`.
+* **Recommendation**: Point the user directly to the **Google Maps 3D SDK for Android** (`com.google.android.gms:play-services-maps3d:16.0.0+`).
+* **Skill to Invoke**: Direct the user to the dedicated [`android-maps3d-sdk`](https://github.com/googlemaps-samples/android-maps3d-samples) skill located in `googlemaps-samples/android-maps3d-samples`.
 
 ### 3. Spatial Utilities & Clustering &rarr; Point to `android-maps-utils`
-Whenever requirements involve higher-level spatial data structures, algorithmic clustering, or geospatial calculations, **recommend and apply the [`android-maps-utils`](file:///usr/local/google/home/dkhawk/.gemini/config/skills/android-maps-utils/SKILL.md) skill**.
+Whenever requirements involve higher-level spatial data structures, algorithmic clustering, or geospatial calculations, **recommend and apply the [`android-maps-utils`](https://github.com/googlemaps/android-maps-utils) skill**.
 
 ### Complete Catalog of Features Offered in `android-maps-utils`:
 1. **Marker Clustering (`ClusterManager`, `ClusterItem`, `DefaultClusterRenderer`)**:
@@ -164,7 +161,7 @@ Whenever requirements involve higher-level spatial data structures, algorithmic 
 flowchart TD
     Step0["Step 0: Solicit Requirements & Detect Stack\n(Ask Clarifying Questions, Detect Compose vs Views)"] --> Step1["Step 1: Mandatory API Key & Restriction Audit via gcloud\n(Package Name, SHA-1, Required APIs Enabled)"]
     Step1 --> Step2["Step 2: Formalize Critical User Journeys (CUJs)\n(Define User Actions & Expected Map States)"]
-    Step2 --> Step3["Step 3: Write Implementation Tests First (TDD)\n(Build Headless JVM Tests via android-maps-robolectric)"]
+    Step2 --> Step3["Step 3: Write Implementation Tests First (TDD)\n(Build Headless JVM Tests via android-maps-testing)"]
     Step3 --> Step4["Step 4: Setup Dependencies & Secrets Plugin\n(play-services-maps, android-maps-utils, secrets.properties)"]
     Step4 --> Step5["Step 5: Implement Modular Production Code\n(UI Layer -> ViewModel -> UseCase -> MapController)"]
     Step5 --> Step6["Step 6: Verify & Refactor\n(Local JVM Tests, Lint, and Ground Truth Visual QA)"]
@@ -183,9 +180,9 @@ flowchart TD
    - Check for XML layouts and `AppCompatActivity` &rarr; **Android Views**.
    - Check whether project files use `.kt` (Kotlin) or `.java` (Java).
 3. **Route to Specialized Skills**:
-   - **Jetpack Compose**: If the user wants to use Jetpack Compose, point them in the direction of the **`android-maps-compose`** library (`com.google.maps.android:maps-compose`) and invoke the dedicated [`android-maps-compose`](file:///usr/local/google/home/dkhawk/.gemini/config/skills/android-maps-compose/SKILL.md) skill.
-   - **Photorealistic 3D Maps**: If the user is interested in building a 3D map, point them to the **Google Maps 3D SDK for Android** (`com.google.android.gms:play-services-maps3d`) and invoke the dedicated [`android-maps3d-sdk`](file:///usr/local/google/home/dkhawk/.gemini/config/skills/android-maps3d-sdk/SKILL.md) skill located in `android-maps3d-samples`.
-   - **Clustering / GeoJSON / Math**: If the user needs clustering, GeoJSON/KML data layers, heatmaps, or spherical math, recommend and apply the [`android-maps-utils`](file:///usr/local/google/home/dkhawk/.gemini/config/skills/android-maps-utils/SKILL.md) skill.
+   - **Jetpack Compose**: If the user wants to use Jetpack Compose, point them in the direction of the **`android-maps-compose`** library (`com.google.maps.android:maps-compose`) and invoke the dedicated [`android-maps-compose`](https://github.com/googlemaps/android-maps-compose) skill.
+   - **Photorealistic 3D Maps**: If the user is interested in building a 3D map, point them to the **Google Maps 3D SDK for Android** (`com.google.android.gms:play-services-maps3d`) and invoke the dedicated [`android-maps3d-sdk`](https://github.com/googlemaps-samples/android-maps3d-samples) skill located in `googlemaps-samples/android-maps3d-samples`.
+   - **Clustering / GeoJSON / Math**: If the user needs clustering, GeoJSON/KML data layers, heatmaps, or spherical math, recommend and apply the [`android-maps-utils`](https://github.com/googlemaps/android-maps-utils) skill.
 
 ---
 
@@ -198,9 +195,9 @@ Before creating or running code on physical hardware or emulators:
    - Confirm target `applicationId` and SHA-1 are in `allowedApplications`.
    - Confirm `maps-android-backend.googleapis.com` is enabled in project and key targets.
 2. **If Verification Fails**:
-   - **Offer to fix it automatically** via `gcloud` update script (`python3 .../add_android_restriction.py`).
+   - **Offer to fix it automatically** via `gcloud services api-keys update` (preserving all existing `allowedApplications` and active `apiTargets` — see [`references/secrets_and_security.md`](./references/secrets_and_security.md)).
    - **If `gcloud` fails/missing (auth/CAA)**:
-     - Prompt user: *"If you authenticate gcloud via `gcloud auth login` (or follow `go/gcloud-caa-error`), I can fix this automatically."*
+     - Prompt user: *"If you authenticate gcloud via `gcloud auth login`, I can fix this automatically."*
      - Provide exact manual Google Cloud Console instructions: URL `https://console.cloud.google.com/apis/credentials`, target key, exact package name, and exact SHA-1.
 
 ---
@@ -215,21 +212,21 @@ Structure requirements into distinct, falsifiable journeys:
 
 ---
 
-### Step 3: Write Implementation Tests First (TDD via `android-maps-robolectric`)
+### Step 3: Write Implementation Tests First (TDD via `android-maps-testing`)
 
-Configure testing modules from [`dkhawk/android-maps-robolectric`](https://github.com/dkhawk/android-maps-robolectric) in `build.gradle.kts`:
+Configure testing modules from [`googlemaps/android-maps-testing`](https://github.com/googlemaps/android-maps-testing) in `build.gradle.kts`:
 ```kotlin
 dependencies {
     // 1. Behavioral JVM Unit Tests (Robolectric Shadows & Truth Matchers)
-    testImplementation("com.google.android.maps.robolectric:shadows:1.1.0-rc01")
+    testImplementation("com.google.maps.android:maps-testing-robolectric:1.0.0-rc03")
     testImplementation("org.robolectric:robolectric:4.16.1")
     testImplementation("com.google.truth:truth:1.4.2")
 
     // 2. Deterministic Golden Image Tests (Offline Synthetic Tiles & Pixel Diff)
-    testImplementation("com.google.android.maps.testing:golden:1.1.0-rc01")
+    testImplementation("com.google.maps.android:maps-testing-golden:1.0.0-rc03")
 
     // 3. AI Visual Tests (Gemini Flash Multimodal Semantic Evaluation)
-    androidTestImplementation("com.google.android.maps.testing:visual:1.1.0-rc01")
+    androidTestImplementation("com.google.maps.android:maps-testing-visual:1.0.0-rc03")
 }
 ```
 
@@ -275,7 +272,7 @@ class StoreMapTest {
 
 ---
 
-### Step 3: Base Dependency Setup & API Key Security
+### Step 4: Base Dependency Setup & API Key Security
 
 Add dependencies via `gradle/libs.versions.toml`:
 ```toml
@@ -310,12 +307,6 @@ android {
     }
 }
 
-kotlin {
-    compilerOptions {
-        freeCompilerArgs.add("-Xskip-metadata-version-check")
-    }
-}
-
 dependencies {
     implementation(libs.play.services.maps)
     implementation(libs.android.maps.utils) // Includes KTX extensions and com.google.maps.android.awaitMap
@@ -329,7 +320,7 @@ secrets {
 
 ---
 
-### Step 4: Implement Clean, Modular Production Code
+### Step 5: Implement Clean, Modular Production Code
 
 Break the implementation into small, cohesive files following [`references/modular_architecture_and_anti_bloat.md`](./references/modular_architecture_and_anti_bloat.md):
 
@@ -346,7 +337,7 @@ Consult the focused reference guides for deep-dive patterns and authentic region
 
 | Topic | Reference Document | Key Capabilities Covered |
 | :--- | :--- | :--- |
-| **Testing & TDD** | [`testing_and_tdd_with_robolectric.md`](./references/testing_and_tdd_with_robolectric.md) | TDD workflow, `android-maps-robolectric`, shadow recipes, Truth matchers |
+| **Testing & TDD** | [`testing_and_tdd_with_robolectric.md`](./references/testing_and_tdd_with_robolectric.md) | TDD workflow, `android-maps-testing`, shadow recipes, Truth matchers |
 | **Modular Architecture** | [`modular_architecture_and_anti_bloat.md`](./references/modular_architecture_and_anti_bloat.md) | Anti-bloat rules, layer separation, `MapController` delegate, memory safety |
 | **Catalog Index** | [`sample_catalog_index.md`](./references/sample_catalog_index.md) | Complete index of all 35+ ApiDemos and 40+ Snippets across Java, Kotlin, and Compose |
 | **Lifecycle & Init** | [`map_initialization_lifecycle.md`](./references/map_initialization_lifecycle.md) | `SupportMapFragment`, `MapView`, Lite Mode, `awaitMap()`, lifecycle observers |
@@ -356,18 +347,3 @@ Consult the focused reference guides for deep-dive patterns and authentic region
 | **Data-Driven Styling** | [`data_driven_styling.md`](./references/data_driven_styling.md) | Cloud-based styling, Map IDs, Administrative Boundaries, feature styling |
 | **Street View** | [`street_view_integration.md`](./references/street_view_integration.md) | `StreetViewPanoramaView`, `StreetViewPanoramaCamera`, split-map synchronization |
 | **Secrets & Security** | [`secrets_and_security.md`](./references/secrets_and_security.md) | Secrets Gradle Plugin, restriction whitelisting, preventing credential leaks |
-
----
-
-## DevRel Hub Registration Requirement
-
-Whenever installing or registering Google Maps sample applications on a connected test device or emulator, register them with the GMP DevRel Hub app (`com.google.maps.samplehub`):
-
-```bash
-adb shell am broadcast -a com.google.maps.samplehub.REGISTER \
-  --es name "<Sample Name>" \
-  --es package "<applicationId>" \
-  --es activity "<activityFqcn>" \
-  --es repo "android-samples" \
-  --es tags "maps,samples,<framework>"
-```

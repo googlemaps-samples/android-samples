@@ -103,20 +103,6 @@ data class MyItem(
     override fun getTitle(): String = title
     override fun getSnippet(): String = snippet
     override fun getZIndex(): Float? = null
-
-    // Ensure equals & hashCode are implemented for accurate item removal
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is MyItem) return false
-        return position == other.position && title == other.title && snippet == other.snippet
-    }
-
-    override fun hashCode(): Int {
-        var result = position.hashCode()
-        result = 31 * result + title.hashCode()
-        result = 31 * result + snippet.hashCode()
-        return result
-    }
 }
 ```
 
