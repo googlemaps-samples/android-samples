@@ -25,8 +25,8 @@ import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
-import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.maps.android.compose.rememberUpdatedMarkerState
 
 /**
  * Modern Jetpack Compose Google Maps Screen.
@@ -56,7 +56,7 @@ fun MapScreen(
         )
     ) {
         Marker(
-            state = MarkerState(position = initialLocation),
+            state = rememberUpdatedMarkerState(position = initialLocation),
             title = "Marker in Sydney",
             snippet = "Interactive Jetpack Compose Marker"
         )

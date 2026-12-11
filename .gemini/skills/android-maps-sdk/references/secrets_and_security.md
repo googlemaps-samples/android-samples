@@ -11,10 +11,9 @@ The **Secrets Gradle Plugin for Android** reads credentials from an untracked pr
 ### Step 1: Root Project Setup
 In the root `build.gradle.kts`:
 ```kotlin
-buildscript {
-    dependencies {
-        classpath(libs.plugins.secrets.gradle.plugin)
-    }
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.secrets.gradle.plugin) apply false
 }
 ```
 
@@ -117,8 +116,7 @@ keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -sto
 ```bash
 keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep "SHA1:"
 ```
-Default debug fingerprint in this environment:
-`B6:54:7C:6C:FA:69:4D:59:22:65:E4:50:5B:9F:D1:16:9A:93:B7:26`
+Copy the 20-byte hex fingerprint from the `SHA1:` line for use in the steps below.
 
 #### Step 2: Query API Key Restrictions with `gcloud`
 ```bash
@@ -138,17 +136,17 @@ gcloud services list --enabled --filter="name:maps-android-backend.googleapis.co
 ### What to Do If Verification Fails
 
 #### Case A: If `gcloud` is Working and Authenticated
-Offer to fix the key automatically using the safe update helper script:
+Offer to update the key automatically via `gcloud services api-keys update`, making sure to re-pass **every** existing `--allowed-application` entry and **every** existing `--api-target` entry returned by `gcloud services api-keys describe`:
 
 ```bash
-python3 /usr/local/google/home/dkhawk/.gemini/config/skills/adding_api_key_restrictions/scripts/add_android_restriction.py \
-  --key-name="<KEY_RESOURCE_NAME>" \
-  --package-name="<TARGET_PACKAGE_NAME>" \
-  --sha1="<SHA1_FINGERPRINT>"
+gcloud services api-keys update <KEY_RESOURCE_NAME> \
+  --allowed-application=sha1_fingerprint=<EXISTING_SHA1>,package_name=<EXISTING_PACKAGE> \
+  --allowed-application=sha1_fingerprint=<TARGET_SHA1>,package_name=<TARGET_PACKAGE_NAME> \
+  --api-target=service=maps-android-backend.googleapis.com
 ```
 
 > [!CAUTION]
-> Never call `gcloud services api-keys update --allowed-application=...` with only the new package, as `gcloud` will **wipe out all existing whitelisted applications**. Always use the helper script or query and re-pass all existing applications.
+> Never call `gcloud services api-keys update --allowed-application=...` with only the new package, as `gcloud` will **wipe out all existing whitelisted applications** (and omitting active `--api-target` entries causes `FAILED_PRECONDITION`). Always query `gcloud services api-keys describe` first and re-pass all existing entries alongside the new one.
 
 If the service itself is not enabled in the project:
 ```bash
@@ -160,7 +158,7 @@ If running `gcloud` produces an authentication error (such as `Access was blocke
 
 1. **Offer Automated Fix Upon CLI Auth**:
    Inform the user:
-   > *"I detected that your `gcloud` session needs authentication (or CAA access). If you run `gcloud auth login` (or follow `go/gcloud-caa-error`), I can automatically update your API key restrictions and enable the required APIs for you."*
+   > *"I detected that your `gcloud` session needs authentication. If you run `gcloud auth login`, I can automatically update your API key restrictions and enable the required APIs for you."*
 
 2. **Provide Exact Manual Cloud Console Instructions**:
    If the user prefers to fix it manually in the web console, provide the exact parameters:
@@ -169,8 +167,8 @@ If running `gcloud` produces an authentication error (such as `Access was blocke
    - **Add Application Restriction**:
      - Under **Application restrictions**, choose **Android apps**.
      - Click **+ Add an item**.
-     - **Package name**: `<exact_applicationId>` (e.g. `com.example.bouldertrailheads`).
-     - **SHA-1 certificate fingerprint**: `<exact_sha1_fingerprint>` (e.g. `B6:54:7C:6C:FA:69:4D:59:22:65:E4:50:5B:9F:D1:16:9A:93:B7:26`).
+     - **Package name**: `<exact_applicationId>` (e.g. `com.example.kotlindemos`).
+     - **SHA-1 certificate fingerprint**: `<YOUR_DEBUG_SHA1_FINGERPRINT>` (from `keytool` / `./gradlew signingReport`).
    - **Verify API Restrictions**:
      - Under **API restrictions**, choose **Restrict key**.
      - Ensure **Maps SDK for Android** is checked (and Places API if used).
