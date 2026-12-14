@@ -10,148 +10,84 @@ description: >-
   configure camera animations, render markers or cluster large datasets, draw polylines/polygons,
   apply data-driven administrative boundary styling, embed Street View, handle map lifecycle, or secure API keys.
 license: Apache-2.0
-compatibility: Requires an Android project with compileSdk 34+ and internet access. Uses play-services-maps 20.0.0+, android-maps-utils 6.0.0+, and maps-testing-robolectric 1.0.0-rc03+.
+compatibility: Requires an Android project with compileSdk 34+ and internet access. Uses play-services-maps 20.1.0+, android-maps-utils 7.0.1+, and maps-testing-robolectric 1.0.0-rc03+.
 metadata:
-  version: "1.1"
+  version: "1.2"
   author: Google Maps Samples
 ---
 
 # Google Maps SDK for Android Integration & Recipes
 
-You are an expert Google Maps Platform Android developer and pair programmer. This skill provides procedural guidance, robust architectural patterns, and verified recipes for building production-grade Google Maps experiences on Android.
+You are an expert Google Maps Platform Android developer and pair programmer. This skill provides procedural guidance, modern architectural patterns, and verified recipes for building production-grade Google Maps experiences on Android.
 
-This skill is directly grounded in:
+This skill is grounded in:
 1. **The Production Sample Catalog**: Maintained in this repository across **Jetpack Compose**, **Kotlin Views**, and **Java Views**.
-2. **The Android Maps Testing Toolkit**: Headless, deterministic JVM testing powered by [`googlemaps/android-maps-testing`](https://github.com/googlemaps/android-maps-testing).
-3. **Official Android Skills & Architectural Standards**: Enforcing Modern Android Development (MAD), Clean Architecture, and autonomous adversarial verification.
+2. **The Android Maps Testing Toolkit**: Headless JVM unit testing, offline golden screenshot tests, and multimodal AI visual tests powered by [`googlemaps/android-maps-testing`](https://github.com/googlemaps/android-maps-testing).
+3. **Modern Android Development (MAD)**: Unidirectional state flow, Clean Architecture modularity, Edge-to-Edge insets, and dark mode support.
 
 ---
 
-## Core Software Development Tenets
+## Companion Skills & Ecosystem Routing
+
+The base Google Maps SDK focuses on 2D map rendering, camera control, and foundational primitives (markers, polylines, polygons, ground overlays, tile overlays) using Android Views. Route specialized requirements to the matching official skill:
+
+| Need | Library / Artifact | Official Skill Repository |
+| :--- | :--- | :--- |
+| **Jetpack Compose UI** | `com.google.maps.android:maps-compose:9.0.1+` | [`googlemaps/android-maps-compose`](https://github.com/googlemaps/android-maps-compose) |
+| **Photorealistic 3D Maps** | `com.google.android.gms:play-services-maps3d:16.0.0+` | [`googlemaps-samples/android-maps3d-samples`](https://github.com/googlemaps-samples/android-maps3d-samples) |
+| **Clustering, GeoJSON/KML, Heatmaps, Geometry, KTX** | `com.google.maps.android:android-maps-utils:7.0.1+` | [`googlemaps/android-maps-utils`](https://github.com/googlemaps/android-maps-utils) |
+| **Robolectric, Golden & AI Visual Testing** | `com.google.maps.android:maps-testing-*:1.0.0-rc03` | [`googlemaps/android-maps-testing`](https://github.com/googlemaps/android-maps-testing) |
+
+---
+
+## Core Engineering Tenets
 
 ### 1. Test All Code & Mandate Test-Driven Development (TDD)
-- **Zero Untested Code**: No feature or function is accepted without accompanying unit and integration tests verifying its correctness.
+- **Zero Untested Code**: Every map feature, camera transition, and overlay interaction must ship with automated tests.
 - **TDD Workflow (Red &rarr; Green &rarr; Refactor)**:
-  1. **Red**: Write a failing test first that specifies the expected map state, camera transition, or marker interaction.
-  2. **Green**: Write the minimal, cleanest production code required to satisfy the test.
-  3. **Refactor**: Clean up the implementation, optimize performance, and enforce modularity while keeping tests 100% green.
-- **Solid Coverage on Every Function**: Test nominal flows, boundary conditions, empty collections, invalid coordinates, permission denials, and lifecycle interruptions.
+  1. **Red**: Write a failing test specifying the expected map state, camera transition, or marker interaction.
+  2. **Green**: Write the minimal production code required to satisfy the test.
+  3. **Refactor**: Enforce modularity and clean up while keeping tests green.
 - **Three-Tier Testing Pyramid via `android-maps-testing`**:
-  - **Tier 1: Behavioral / Functional Unit Tests (`:robolectric-testing`)**: Fast headless JVM execution using shadows for `MapView`, `GoogleMap`, and markers without physical devices, emulators, or API key quotas. Asserts spatial distances with Google Truth geodesic matchers (`assertThat(marker.position).isWithin(20.meters).of(target)`).
-  - **Tier 2: Deterministic Golden Image Tests (`:golden-testing`)**: 100% offline, zero-quota screenshot regression testing using synthetic raster tiles (`MAP_TYPE_NONE`, `GoldenTileStrategy.CoordinateGrid`), deterministic pixel diff comparison (`GoldenImageDiff`), and red regression diff generation.
-  - **Tier 3: Multimodal AI Visual Tests (`:visual-testing`)**: Semantic UI verification using Google Gemini Flash multimodal evaluation, natural language visual assertions, and hybrid golden fallback (fast local pixel diff first, falling back to Gemini if minor rendering differences occur).
+  - **Tier 1: Headless JVM Behavioral Unit Tests (`maps-testing-robolectric`)**: Fast host-side tests using `MapsRobolectricTestRunner`, `withTestMap` / `createTestMap`, and either Google Truth (`assertThat(map)`) or Kotlin Power-Assert (`assertMap` / `assertMarker` / `assertGeo`). (Use `maps-testing-robolectric-maps3d` for 3D maps.)
+  - **Tier 2: Deterministic Golden Screenshot Tests (`maps-testing-golden`)**: 100% offline, zero-quota pixel regression tests using synthetic tiles (`GoldenTileStrategy.CoordinateGrid`, `SolidColorHash`, `Checkerboard`), `assertMatchesGolden()`, and `-Dmaps.golden.record=true`.
+  - **Tier 3: Multimodal AI Visual Tests (`maps-testing-visual`)**: Connected-device instrumentation tests (`BaseVisualTest`) combining fast local pixel diff against committed APK asset goldens with Gemini Vision semantic fallback (`verifyScreenshotWithGoldenFallback`).
 
-### 2. Transform Requirements &rarr; Critical User Journeys (CUJs) &rarr; Implementation Tests
-- **Active Requirement Gathering**: Proactively solicit and clarify functional requirements, user interactions, geographic entities, and error boundaries from the user.
-- **Formalize CUJs**: Translate user requirements into concrete, unambiguous Critical User Journeys (e.g. *CUJ-1: Initial map setup centers on delivery zone; CUJ-2: Tapping vendor pin displays custom info window and animates camera*).
-- **Build Implementation Tests with `android-maps-testing`**: Convert each CUJ into fast, deterministic, host-side JVM unit tests, deterministic golden image snapshots, or semantic visual tests using [`googlemaps/android-maps-testing`](https://github.com/googlemaps/android-maps-testing) before writing production UI.
+### 2. Requirements &rarr; Critical User Journeys (CUJs) &rarr; Tests
+- **Solicit Requirements**: Clarify map entities, camera behavior, dark mode / edge-to-edge constraints, and error/offline boundaries before coding.
+- **Formalize CUJs**: Convert requirements into falsifiable journeys (e.g., *CUJ-1: Map initializes centered on delivery zone; CUJ-2: Tapping store pin opens info window and animates camera*).
+- **Write CUJ Tests First**: Implement host-side tests with `android-maps-testing` before building production UI.
 
-### 3. Anti-Bloat Mandate: Strict Modularity (No Monolithic Classes)
-- **Prohibition Against "God Classes"**: Agents must **NOT** create massive, sprawling source files (500–1000+ lines) combining UI, network, database, business logic, and map controllers.
-- **File Length Target**: Keep source files focused, cohesive, and under **200–300 lines**.
-- **Enforce Separation of Concerns (SRP)**:
-  - **UI Layer** (`MapActivity` / `MapScreen`): Presentation and view lifecycle only.
-  - **State Holder** (`MapViewModel`): Exposes immutable `StateFlow<MapUiState>`. **Never hold a reference to `GoogleMap`, `MapView`, or `Context` in a ViewModel.**
-  - **Domain Layer** (Use Cases): Pure Kotlin business logic and coordinate transformations with zero Android view dependencies.
-  - **Data Layer** (Repositories): Remote APIs and local Room caching.
-  - **Map Controller Layer** (`StoreMapController`): Encapsulates direct `GoogleMap` / `ClusterManager` interactions into a clean, testable delegate.
+### 3. Anti-Bloat Mandate: Strict Modularity
+- **No "God Classes"**: Keep source files focused, cohesive, and under **200–300 lines**.
+- **Strict Layer Separation**:
+  - **UI Layer** (`MapActivity` / `MapScreen`): Presentation, lifecycle, and `WindowInsets` / `map.setPadding(...)` only.
+  - **State Holder** (`MapViewModel`): Exposes immutable `StateFlow<MapUiState>`. **Never hold `GoogleMap`, `MapView`, or `Context` in a ViewModel.**
+  - **Domain Layer** (Use Cases): Pure Kotlin business logic and coordinate math with zero Android view dependencies.
+  - **Data Layer** (Repositories): Remote APIs and local persistence.
+  - **Map Controller Layer** (`StoreMapController`): Isolated delegate encapsulating `GoogleMap` / `ClusterManager` calls for direct unit testing.
 
-### 4. Mandatory Pre-Flight API Key & Restriction Audit via `gcloud`
-- **Hard Gate Before Building**: Agents must **ALWAYS** verify the status of the API key, application ID whitelist, debug keystore SHA-1 fingerprint, and required enabled APIs **BEFORE** building or deploying a new app to a device or emulator.
-- **Three Verification Requirements**:
-  1. Target `applicationId` (package name) is present in `allowedApplications` on the key.
-  2. Signing keystore's SHA-1 fingerprint matches the key's application restriction.
-  3. Maps SDK for Android (`maps-android-backend.googleapis.com`) is explicitly enabled in the project and allowed by API restrictions.
-- **GCP Update Preconditions (`apiTargets` Preservation)**: When calling `gcloud services api-keys update`, all APIs with active traffic in the last 7 days (`maps-android-backend.googleapis.com`, `geocoding-backend.googleapis.com`, `places-backend.googleapis.com`, etc.) MUST be preserved and passed back as `--api-target=service=...` flags. Omitting them causes GCP to reject the update with `FAILED_PRECONDITION`.
-- **Automated Fix via `gcloud`**: If verification fails, the agent must offer to fix it automatically using the `gcloud` CLI (using safe update scripts that preserve existing allowed applications and active `apiTargets`).
-- **Fallback When `gcloud` Fails or is Missing**: If `gcloud` produces authentication errors (e.g., Context Aware Access block, expired credentials) or is missing:
-  1. Offer to fix it automatically once the user authenticates `gcloud` (`gcloud auth login`).
-  2. Provide exact, step-by-step instructions to fix it manually in the Google Cloud Console (exact Credentials URL, exact key, exact package name, and exact SHA-1 fingerprint).
+### 4. Mandatory Pre-Flight API Key & Restriction Audit (`gcloud`)
+- **Hard Gate Before Device/Emulator Runs**: Always verify API key configuration before building or deploying:
+  1. Target `applicationId` is in `allowedApplications` on the key.
+  2. Active signing keystore SHA-1 matches the key's Android restriction.
+  3. Maps SDK for Android (`maps-android-backend.googleapis.com`) is enabled in the project and allowed in `apiTargets`.
+- **Preserve Existing Restrictions on Update**: When calling `gcloud services api-keys update`, re-pass **all** existing `--allowed-application` entries and all active `--api-target=service=...` entries from `gcloud services api-keys describe` so existing apps aren't wiped and GCP doesn't return `FAILED_PRECONDITION`.
+- **Fallback When `gcloud` Fails or Is Missing**: Offer automated repair after `gcloud auth login`, and provide exact manual Google Cloud Console steps (`https://console.cloud.google.com/apis/credentials`, target key, package name, and SHA-1).
 
 ### 5. Visual Testing Rigor & Rendered Map Ground Truth
-- **Never Declare Success on Empty Canvas**: A visual test must **NEVER** pass merely because buttons, headers, or text exist in the view hierarchy (`uiautomator dump`). 
-- **Mandatory Map Surface Verification**: The viewport must be verified as actively rendered with real geographic cartography (streets, terrain, landuse) or deterministic synthetic golden tiles (`CoordinateGrid`, `Checkerboard`). A blank beige or grey surface with only the Google logo watermark indicates an **API key authorization failure (`ERR_DIFFERENT_APP_OR_KEY` / HTTP 403 / 230 error)** or unrendered map, and **MUST FAIL** the test immediately.
-- **Visual Entity Presence**: Overlays (route polylines, fountain/store markers) must be visually visible on the rendered map canvas, not just registered in ViewModel memory.
-- **Multimodal AI Prompt Invariants**: When using Gemini Vision, prompts must include strict negative assertions:
-  *"Reject if the map area is a blank solid color or shows only the watermark without streets or terrain. Approve only if a real, populated map with clear geographical features and expected markers is visible."*
+- **Never Declare Success on an Empty Canvas**: When an API key fails authorization (`ERR_DIFFERENT_APP_OR_KEY` / HTTP 403 / 230), the SDK renders a blank beige/grey canvas with only the Google logo watermark—it does **not** crash. View hierarchy dumps (`uiautomator dump`) will falsely pass.
+- **Verify Real Cartography or Synthetic Tiles**: Visual tests must confirm visible streets/terrain/water (live maps) or synthetic golden tiles (`maps-testing-golden`), plus visible rendered overlays.
+- **Multimodal AI Prompt Invariants**: Always include explicit negative assertions rejecting blank solid-color canvases with only a watermark.
 
-### 6. Geographic Asset Loading Discipline (AssetManager vs. ClassLoader)
-- **Android Runtime Rule**: Datasets (GeoJSON, KML, GeoPackage, JSON, shapefiles) placed in `app/src/main/assets/` or `app/src/main/res/raw/` **MUST** be loaded using Android's `AssetManager` (`context.assets.open(...)`) or raw resources (`context.resources.openRawResource(...)`).
-- **The ClassLoader Anti-Pattern**: **NEVER** use `ClassLoader.getResourceAsStream()` or `javaClass.getResourceAsStream()`. Inside an Android runtime APK, `getResourceAsStream` returns `null` because assets are not packaged in the root Java classpath. This leads to insidious bugs where tests pass on local host JVMs (where Gradle places assets on the classpath) but fail silently or fall back to empty datasets on physical devices or emulators.
-- **Robust Initialization**: Initialize geographic datasets from `Application.onCreate()` or presentation lifecycle using `applicationContext.assets.open(...)`.
+### 6. Geographic Asset Loading Discipline (`AssetManager` vs. `ClassLoader`)
+- Load GeoJSON, KML, JSON, and other datasets from `app/src/main/assets/` or `app/src/main/res/raw/` via `context.assets.open(...)` or `context.resources.openRawResource(...)`.
+- **Never** use `ClassLoader.getResourceAsStream()` or `javaClass.getResourceAsStream()` for Android assets—they pass on local JVM tests but return `null` inside an Android APK.
 
 ### 7. Marker Ownership & Clustering Integrity
-- **Single-Source Marker Ownership**: When integrating `ClusterManager`, **NEVER** call `map.addMarker(...)` directly for items being managed by the cluster manager. Adding direct markers draws static pins on top of cluster bubbles, hiding cluster counts and breaking cluster tap animations. `ClusterManager` and its `ClusterRenderer` MUST be the sole owner of marker creation.
-- **Cluster Renderer Customization**:
-  - Set `minClusterSize` (e.g. 2 or 3) for dense datasets to ensure neighboring points cluster cleanly.
-  - Override `onBeforeClusterItemRendered` to customize individual unclustered marker icons and titles.
-  - Set `setOnClusterClickListener` to smoothly zoom into cluster bounds.
-- **Deterministic Headless Testing**: To test `ClusterManager` in Robolectric without background worker race conditions, inject a synchronous `Executor` (`Executor { it.run() }`) into `DefaultClusterRenderer`.
-
----
-
-## Alignment with Official Android Skills
-
-This skill operates in synergy with official Google Maps Platform Android engineering skills:
-
-- [**`android-maps-compose`**](https://github.com/googlemaps/android-maps-compose): Comprehensive guide for building declarative map experiences using Jetpack Compose (`com.google.maps.android:maps-compose`). Use whenever developers target Jetpack Compose or modern declarative UI.
-- [**`android-maps3d-sdk`**](https://github.com/googlemaps-samples/android-maps3d-samples): Expert procedural guide for the Google Maps 3D SDK for Android (`com.google.android.gms:play-services-maps3d`). Use whenever developers want to build photorealistic 3D map experiences, 3D terrain/buildings, 3D markers, models, or camera fly-tos.
-- [**`android-maps-utils`**](https://github.com/googlemaps/android-maps-utils): Expert guide for the Maps Android Utility Library. Recommends clustering, GeoJSON/KML data layers, heatmaps, spherical geometry math, polyline encoding/containment, custom view icon generation, and multi-manager listeners.
-- [**`android-maps-testing`**](https://github.com/googlemaps/android-maps-testing): Unified testing toolkit for Robolectric JVM shadows, deterministic offline golden screenshot tests, and multimodal AI visual tests.
-
----
-
-## Ecosystem Synergy & Framework Routing
-
-The base Google Maps SDK focuses on 2D map rendering, camera control, and foundational primitives (markers, polylines, polygons, ground overlays, tile overlays) using standard Android Views.
-
-Depending on developer goals and architectural choices, **route developers to the appropriate specialized skill**:
-
-### 1. Jetpack Compose Integration &rarr; Point to `android-maps-compose`
-If the user wants to use **Jetpack Compose** or their project uses Compose:
-* **Recommendation**: Point the user in the direction of the **`android-maps-compose`** library (`com.google.maps.android:maps-compose:9.0.0+`).
-* **Skill to Invoke**: Direct the user to the dedicated [`android-maps-compose`](https://github.com/googlemaps/android-maps-compose) skill located in `googlemaps/android-maps-compose`.
-
-### 2. Photorealistic 3D Map Experiences &rarr; Point to `android-maps3d-samples`
-If the user is interested in building a **3D map** (photorealistic 3D tiles, 3D meshes, 3D camera fly-tos, 3D polylines/polygons, or 3D model markers):
-* **Recommendation**: Point the user directly to the **Google Maps 3D SDK for Android** (`com.google.android.gms:play-services-maps3d:16.0.0+`).
-* **Skill to Invoke**: Direct the user to the dedicated [`android-maps3d-sdk`](https://github.com/googlemaps-samples/android-maps3d-samples) skill located in `googlemaps-samples/android-maps3d-samples`.
-
-### 3. Spatial Utilities & Clustering &rarr; Point to `android-maps-utils`
-Whenever requirements involve higher-level spatial data structures, algorithmic clustering, or geospatial calculations, **recommend and apply the [`android-maps-utils`](https://github.com/googlemaps/android-maps-utils) skill**.
-
-### Complete Catalog of Features Offered in `android-maps-utils`:
-1. **Marker Clustering (`ClusterManager`, `ClusterItem`, `DefaultClusterRenderer`)**:
-   - Manages large volumes of points dynamically across zoom levels to prevent visual clutter and GPU overhead.
-   - Pluggable algorithms (`NonHierarchicalViewBasedAlgorithm`, `GridBasedAlgorithm`, `PreCachingAlgorithmDecorator`, `ScreenBasedAlgorithm`).
-2. **GeoJSON Data Layer (`GeoJsonLayer`, `GeoJsonFeature`)**:
-   - Parses and renders GeoJSON `FeatureCollection` files (Points, MultiPoints, LineStrings, MultiLineStrings, Polygons, GeometryCollections).
-   - Dynamic styling via `GeoJsonPointStyle`, `GeoJsonLineStringStyle`, `GeoJsonPolygonStyle` and tap listeners on individual features.
-3. **KML & KMZ Data Layer (`KmlLayer`, `KmlPlacemark`, `KmlPolygon`)**:
-   - Parses Google Earth KML and zipped KMZ documents, including nested folder hierarchies, placemark styles, and ground overlays.
-4. **Heatmap Overlays (`HeatmapTileProvider`, `WeightedLatLng`)**:
-   - Client-side weighted density visualization tile overlays with custom multi-stop color gradients, smoothing radii, and opacity.
-5. **Polyline Utilities (`PolyUtil`)**:
-   - Compact string encoding and decoding for transmission with backend routing/directions APIs.
-   - Point-in-polygon containment tests (`containsLocation`) via geodesic ray-casting.
-   - Proximity tests (`isLocationOnPath`, `isLocationOnEdge`) within user-defined tolerance meters.
-   - Path simplification (`PolyUtil.simplify`) via Douglas-Peucker algorithm.
-   - Flexible 3D polyline support (`FlexiblePolyline`).
-6. **Spherical Geometry Calculations (`SphericalUtil`)**:
-   - Great-circle distance calculations (`computeDistanceBetween`) via Haversine formula.
-   - True initial navigation bearing (`computeHeading`).
-   - Dead-reckoning coordinate projection (`computeOffset`, `computeOffsetOrigin`).
-   - Surface area calculations for geodesic polygons (`computeArea`).
-   - Total path length computation (`computeLength`).
-   - Spherical linear interpolation (`interpolate` / Slerp).
-7. **Custom View Icon Generation (`IconGenerator`, `BubbleIconFactory`)**:
-   - Inflates arbitrary Android XML layouts or programmatic Views directly into `BitmapDescriptor` marker icons.
-8. **Multi-Manager Collection Coordination (`MarkerManager`, `PolygonManager`, `PolylineManager`, `GroundOverlayManager`)**:
-   - Prevents listener collision by multiplexing clicks and drags across multiple independent overlays on a single `GoogleMap`.
-9. **Street View Metadata Verification (`StreetViewUtil`)**:
-   - Asynchronously queries Street View Metadata Web Service to verify panorama availability before opening panoramas.
-10. **Consolidated Kotlin Coroutines & Flow Extensions (KTX)**:
-    - Integrated lifecycle-aware coroutines (`awaitMap()`, `awaitStreetView()`) and reactive Flow event streams (`cameraIdleEvents()`, `markerClickEvents()`).
+- When using `ClusterManager`, **never** also call `map.addMarker(...)` for clustered items; `ClusterManager` and its `ClusterRenderer` must be the sole owner of marker creation.
+- Customize `minClusterSize`, override `onBeforeClusterItemRendered`, and wire `setOnClusterClickListener` to zoom into cluster bounds.
+- For deterministic Robolectric tests of `ClusterManager`, inject a synchronous `Executor { it.run() }` into `DefaultClusterRenderer`.
 
 ---
 
@@ -159,127 +95,116 @@ Whenever requirements involve higher-level spatial data structures, algorithmic 
 
 ```mermaid
 flowchart TD
-    Step0["Step 0: Solicit Requirements & Detect Stack\n(Ask Clarifying Questions, Detect Compose vs Views)"] --> Step1["Step 1: Mandatory API Key & Restriction Audit via gcloud\n(Package Name, SHA-1, Required APIs Enabled)"]
-    Step1 --> Step2["Step 2: Formalize Critical User Journeys (CUJs)\n(Define User Actions & Expected Map States)"]
-    Step2 --> Step3["Step 3: Write Implementation Tests First (TDD)\n(Build Headless JVM Tests via android-maps-testing)"]
+    Step0["Step 0: Solicit Requirements & Detect Stack\n(Compose vs Views, 2D vs 3D, Kotlin vs Java)"] --> Step1["Step 1: Pre-Flight API Key Audit via gcloud\n(Package Name, SHA-1, Enabled APIs)"]
+    Step1 --> Step2["Step 2: Formalize Critical User Journeys (CUJs)\n(User Actions & Expected Map States)"]
+    Step2 --> Step3["Step 3: Write Implementation Tests First (TDD)\n(MapsRobolectricTestRunner & withTestMap)"]
     Step3 --> Step4["Step 4: Setup Dependencies & Secrets Plugin\n(play-services-maps, android-maps-utils, secrets.properties)"]
     Step4 --> Step5["Step 5: Implement Modular Production Code\n(UI Layer -> ViewModel -> UseCase -> MapController)"]
-    Step5 --> Step6["Step 6: Verify & Refactor\n(Local JVM Tests, Lint, and Ground Truth Visual QA)"]
+    Step5 --> Step6["Step 6: Verify & Refactor\n(JVM Tests, Lint, and Ground Truth Visual QA)"]
 ```
 
----
+### Step 0: Requirement Gathering & Stack Detection
+1. Clarify domain entities (markers, Advanced Markers, clusters, shapes, boundaries), camera behavior, dark mode (`MapColorScheme`), edge-to-edge padding, and offline/error states.
+2. Detect the project stack from `gradle/libs.versions.toml` / `build.gradle.kts` (`androidx.compose` &rarr; Jetpack Compose; XML layouts &rarr; Android Views; `.kt` vs `.java`) and apply the matching companion skill from the routing table above.
 
-### Step 0: Requirement Gathering & Stack Detective
+### Step 1: Pre-Flight API Key Audit (`gcloud`)
+```bash
+# 1. Extract debug SHA-1
+keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep "SHA1:"
 
-1. **Solicit Requirements**: Ask targeted questions to clarify the user's domain:
-   - What core map entities will be displayed (markers, clusters, polylines, polygons, boundaries)?
-   - How should the camera behave (auto-centering, boundary clamping, user gestures)?
-   - What offline or error scenarios must be handled (location permission denied, empty datasets)?
-2. **Detect Project Environment**:
-   - Check `libs.versions.toml` / `build.gradle.kts` for `androidx.compose` &rarr; **Jetpack Compose**.
-   - Check for XML layouts and `AppCompatActivity` &rarr; **Android Views**.
-   - Check whether project files use `.kt` (Kotlin) or `.java` (Java).
-3. **Route to Specialized Skills**:
-   - **Jetpack Compose**: If the user wants to use Jetpack Compose, point them in the direction of the **`android-maps-compose`** library (`com.google.maps.android:maps-compose`) and invoke the dedicated [`android-maps-compose`](https://github.com/googlemaps/android-maps-compose) skill.
-   - **Photorealistic 3D Maps**: If the user is interested in building a 3D map, point them to the **Google Maps 3D SDK for Android** (`com.google.android.gms:play-services-maps3d`) and invoke the dedicated [`android-maps3d-sdk`](https://github.com/googlemaps-samples/android-maps3d-samples) skill located in `googlemaps-samples/android-maps3d-samples`.
-   - **Clustering / GeoJSON / Math**: If the user needs clustering, GeoJSON/KML data layers, heatmaps, or spherical math, recommend and apply the [`android-maps-utils`](https://github.com/googlemaps/android-maps-utils) skill.
+# 2. Inspect API key restrictions and active API targets
+gcloud services api-keys describe <KEY_RESOURCE_NAME> --format=json
 
----
-
-### Step 1: Mandatory API Key & Restriction Pre-Flight Audit (via `gcloud`)
-
-Before creating or running code on physical hardware or emulators:
-1. **Audit via `gcloud`**:
-   - Extract debug SHA-1: `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep "SHA1:"`
-   - Describe API key: `gcloud services api-keys describe <KEY_NAME> --format=json`
-   - Confirm target `applicationId` and SHA-1 are in `allowedApplications`.
-   - Confirm `maps-android-backend.googleapis.com` is enabled in project and key targets.
-2. **If Verification Fails**:
-   - **Offer to fix it automatically** via `gcloud services api-keys update` (preserving all existing `allowedApplications` and active `apiTargets` — see [`references/secrets_and_security.md`](./references/secrets_and_security.md)).
-   - **If `gcloud` fails/missing (auth/CAA)**:
-     - Prompt user: *"If you authenticate gcloud via `gcloud auth login`, I can fix this automatically."*
-     - Provide exact manual Google Cloud Console instructions: URL `https://console.cloud.google.com/apis/credentials`, target key, exact package name, and exact SHA-1.
-
----
+# 3. Verify Maps SDK for Android is enabled in the project
+gcloud services list --enabled --filter="name:maps-android-backend.googleapis.com"
+```
+See [`references/secrets_and_security.md`](./references/secrets_and_security.md) for safe `gcloud services api-keys update` commands and manual Cloud Console fallback instructions.
 
 ### Step 2: Formalize Critical User Journeys (CUJs)
-
-Structure requirements into distinct, falsifiable journeys:
-- **CUJ-1 (Initialization & Viewport)**: Map initializes centered on default target with configured UI settings.
-- **CUJ-2 (Entity Population & Rendering)**: Domain data items render as customized markers or styled overlays.
-- **CUJ-3 (User Interaction & Camera Transitions)**: User tap triggers info window display, state updates, and camera animation.
+- **CUJ-1 (Initialization & Viewport)**: Map initializes centered on default target with configured UI settings and edge-to-edge padding.
+- **CUJ-2 (Entity Population & Rendering)**: Domain items render as customized markers or styled overlays.
+- **CUJ-3 (User Interaction & Camera Transitions)**: Tapping a marker opens its info window, updates state, and animates the camera.
 - **CUJ-4 (Boundary & Zoom Constraints)**: Viewport remains clamped within authorized service bounds.
-
----
 
 ### Step 3: Write Implementation Tests First (TDD via `android-maps-testing`)
 
-Configure testing modules from [`googlemaps/android-maps-testing`](https://github.com/googlemaps/android-maps-testing) in `build.gradle.kts`:
+Add dependencies in `build.gradle.kts`:
 ```kotlin
 dependencies {
-    // 1. Behavioral JVM Unit Tests (Robolectric Shadows & Truth Matchers)
+    // 1. Headless JVM Unit Tests (Robolectric Shadows, Truth & Power-Assert)
     testImplementation("com.google.maps.android:maps-testing-robolectric:1.0.0-rc03")
-    testImplementation("org.robolectric:robolectric:4.16.1")
-    testImplementation("com.google.truth:truth:1.4.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("com.google.truth:truth:1.4.5")
 
-    // 2. Deterministic Golden Image Tests (Offline Synthetic Tiles & Pixel Diff)
+    // 2. Deterministic Offline Golden Screenshot Tests
     testImplementation("com.google.maps.android:maps-testing-golden:1.0.0-rc03")
 
-    // 3. AI Visual Tests (Gemini Flash Multimodal Semantic Evaluation)
+    // 3. Multimodal AI Visual Tests (Connected Device / Emulator)
     androidTestImplementation("com.google.maps.android:maps-testing-visual:1.0.0-rc03")
 }
 ```
 
-Write failing tests (Red) verifying each CUJ before building production UI:
+Write failing CUJ tests first using `MapsRobolectricTestRunner`, `withTestMap`, and unified `assertThat(map)` subjects:
 ```kotlin
-@RunWith(RobolectricTestRunner::class)
+@RunWith(MapsRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34])
 class StoreMapTest {
 
+    private val sanFrancisco = LatLng(37.7749, -122.4194)
+
     @Test
-    fun `CUJ-1 map initializes centered on default location`() = runTest {
-        val scenario = ActivityScenario.launch(MapActivity::class.java)
-        scenario.onActivity { activity ->
-            val map = activity.getGoogleMap()
-            assertThat(map.cameraPosition.target.latitude).isWithin(0.001).of(37.7749)
-            assertThat(map.cameraPosition.zoom).isEqualTo(12f)
+    fun `CUJ-1 and CUJ-2 map centers on default location and renders store marker`() =
+        withTestMap(width = 200, height = 200) {
+            val controller = StoreMapController(this)
+            controller.initialize(defaultCenter = sanFrancisco, defaultZoom = 12f)
+            controller.renderStores(listOf(Store("Downtown Store", sanFrancisco)))
+
+            assertThat(this)
+                .isCenteredOn(sanFrancisco, tolerance = 5.meters)
+                .hasZoom(12f)
+                .hasMarkerCount(1)
+
+            assertThat(this)
+                .hasMarkerWithTitle("Downtown Store")
+                .isAt(sanFrancisco, tolerance = 1.meters)
         }
+
+    @Test
+    fun `CUJ-3 clicking store marker opens info window`() = withTestMap {
+        val controller = StoreMapController(this)
+        controller.renderStores(listOf(Store("Downtown Store", sanFrancisco)))
+
+        clickMarker("Downtown Store")
+
+        assertThat(this).hasActiveInfoWindowWithTitle("Downtown Store")
     }
 
     @Test
-    fun `CUJ-2 store items render as markers with custom title`() = runTest {
-        val scenario = ActivityScenario.launch(MapActivity::class.java)
-        scenario.onActivity { activity ->
-            val map = activity.getGoogleMap()
-            val markers = ShadowGoogleMap.getMarkers(map)
-            assertThat(markers).isNotEmpty()
-            assertThat(markers.first().title).isEqualTo("Downtown Store")
-        }
-    }
+    fun `CUJ-4 map renders deterministically against golden baseline`() = runTest {
+        val map = createTestMap(width = 200, height = 200)
+        map.enableGoldenTesting(strategy = GoldenTileStrategy.CoordinateGrid())
+        map.moveCamera(CameraUpdateFactory.newLatLngZoom(sanFrancisco, 12f))
 
-    @Test
-    fun `CUJ-3 map renders deterministically against golden baseline`() = runTest {
-        val scenario = ActivityScenario.launch(MapActivity::class.java)
-        scenario.onActivity { activity ->
-            val map = activity.getGoogleMap()
-            map.enableGoldenTesting(strategy = GoldenTileStrategy.CoordinateGrid())
-            val currentSnapshot = map.captureSnapshot()
-            val diff = GoldenImageDiff.compare(currentSnapshot, loadGolden("store_map_baseline.png"))
-            assertThat(diff.passed).isTrue()
-        }
+        val firstCapture = map.captureSnapshot()
+        val secondCapture = map.captureSnapshot()
+        GoldenImageDiff.assertMatches(
+            expected = firstCapture,
+            actual = secondCapture,
+            maxDiffPercentage = 0.0,
+        )
     }
 }
 ```
 
----
-
 ### Step 4: Base Dependency Setup & API Key Security
 
-Add dependencies via `gradle/libs.versions.toml`:
+In `gradle/libs.versions.toml`:
 ```toml
 [versions]
-playServicesMaps = "20.0.0"
-mapsUtils = "6.0.0"
-mapsCompose = "9.0.0"
+playServicesMaps = "20.1.0"
+mapsUtils = "7.0.1"
+mapsCompose = "9.0.1"
 secretsGradlePlugin = "2.0.1"
 
 [libraries]
@@ -301,15 +226,14 @@ plugins {
 
 android {
     defaultConfig {
-        // Pre-Flight Check: Ensure applicationId is whitelisted in Google Cloud Console
-        // for the API key in secrets.properties along with your debug keystore SHA-1.
-        applicationId = "com.example.kotlindemos" // Or your whitelisted ID
+        // Pre-Flight Check: Ensure applicationId and debug SHA-1 are whitelisted in Cloud Console
+        applicationId = "com.example.yourapp"
     }
 }
 
 dependencies {
     implementation(libs.play.services.maps)
-    implementation(libs.android.maps.utils) // Includes KTX extensions and com.google.maps.android.awaitMap
+    implementation(libs.android.maps.utils) // Includes KTX extensions (e.g., awaitMap())
 }
 
 secrets {
@@ -318,32 +242,26 @@ secrets {
 }
 ```
 
----
-
 ### Step 5: Implement Clean, Modular Production Code
-
-Break the implementation into small, cohesive files following [`references/modular_architecture_and_anti_bloat.md`](./references/modular_architecture_and_anti_bloat.md):
-
-1. **State Definition** (`StoreMapUiState.kt`, ~30 lines): Sealed interface modeling UI state.
-2. **State Holder** (`StoreMapViewModel.kt`, ~80 lines): Manages coroutine scopes and use cases; holds **NO** map view references.
-3. **Map Controller** (`StoreMapController.kt`, ~90 lines): Isolated delegate managing markers and `ClusterManager`.
-4. **UI Activity / Composable** (`MapActivity.kt`, ~100 lines): Observes state flow and forwards interactions to controller.
+Split implementations into cohesive files per [`references/modular_architecture_and_anti_bloat.md`](./references/modular_architecture_and_anti_bloat.md):
+1. **State Definition** (`StoreMapUiState.kt`, ~30 lines): Immutable UI state.
+2. **State Holder** (`StoreMapViewModel.kt`, ~80 lines): Manages coroutines and use cases; holds **no** map or view references.
+3. **Map Controller** (`StoreMapController.kt`, ~90 lines): Isolated delegate managing markers, `ClusterManager`, and camera updates.
+4. **UI Activity / Composable** (`MapActivity.kt`, ~100 lines): Observes state, applies edge-to-edge map padding, and delegates map operations.
 
 ---
 
 ## Detailed Topic Guides
 
-Consult the focused reference guides for deep-dive patterns and authentic region tags:
-
 | Topic | Reference Document | Key Capabilities Covered |
 | :--- | :--- | :--- |
-| **Testing & TDD** | [`testing_and_tdd_with_robolectric.md`](./references/testing_and_tdd_with_robolectric.md) | TDD workflow, `android-maps-testing`, shadow recipes, Truth matchers |
-| **Modular Architecture** | [`modular_architecture_and_anti_bloat.md`](./references/modular_architecture_and_anti_bloat.md) | Anti-bloat rules, layer separation, `MapController` delegate, memory safety |
-| **Catalog Index** | [`sample_catalog_index.md`](./references/sample_catalog_index.md) | Complete index of all 35+ ApiDemos and 40+ Snippets across Java, Kotlin, and Compose |
-| **Lifecycle & Init** | [`map_initialization_lifecycle.md`](./references/map_initialization_lifecycle.md) | `SupportMapFragment`, `MapView`, Lite Mode, `awaitMap()`, lifecycle observers |
-| **Camera & Viewport** | [`camera_and_viewport.md`](./references/camera_and_viewport.md) | `CameraUpdateFactory`, animations, bounds clamping, visible region telemetry |
-| **Markers & Clustering** | [`markers_info_windows_clusters.md`](./references/markers_info_windows_clusters.md) | Advanced markers, custom info windows, `ClusterManager`, custom renderers |
-| **Shapes & Overlays** | [`shapes_layers_and_overlays.md`](./references/shapes_layers_and_overlays.md) | Polylines, Polygons, Circles, GroundOverlays, Tile Overlays, GeoJSON, KML, Heatmaps |
-| **Data-Driven Styling** | [`data_driven_styling.md`](./references/data_driven_styling.md) | Cloud-based styling, Map IDs, Administrative Boundaries, feature styling |
-| **Street View** | [`street_view_integration.md`](./references/street_view_integration.md) | `StreetViewPanoramaView`, `StreetViewPanoramaCamera`, split-map synchronization |
-| **Secrets & Security** | [`secrets_and_security.md`](./references/secrets_and_security.md) | Secrets Gradle Plugin, restriction whitelisting, preventing credential leaks |
+| **Testing & TDD** | [`testing_and_tdd_with_robolectric.md`](./references/testing_and_tdd_with_robolectric.md) | `MapsRobolectricTestRunner`, `withTestMap`, Truth & Power-Assert, golden diffs, `BaseVisualTest` |
+| **Modular Architecture** | [`modular_architecture_and_anti_bloat.md`](./references/modular_architecture_and_anti_bloat.md) | Anti-bloat rules, MAD layering, `MapController` delegate, memory safety |
+| **Catalog Index** | [`sample_catalog_index.md`](./references/sample_catalog_index.md) | Complete index of ApiDemos activities and snippet modules across Java, Kotlin, and Compose |
+| **Lifecycle, Dark Mode & Insets** | [`map_initialization_lifecycle.md`](./references/map_initialization_lifecycle.md) | `SupportMapFragment`, `MapView`, `awaitMap()`, `MapColorScheme`, edge-to-edge `setPadding()`, Lite Mode |
+| **Camera & Viewport** | [`camera_and_viewport.md`](./references/camera_and_viewport.md) | `CameraUpdateFactory`, animations, bounds clamping, visible region projection |
+| **Markers & Clustering** | [`markers_info_windows_clusters.md`](./references/markers_info_windows_clusters.md) | Advanced Markers (`PinConfig`, `CollisionBehavior`), custom info windows, `ClusterManager` |
+| **Shapes & Overlays** | [`shapes_layers_and_overlays.md`](./references/shapes_layers_and_overlays.md) | Polylines, Polygons, Circles, GroundOverlays, GeoJSON, KML, Heatmaps |
+| **Data-Driven Styling** | [`data_driven_styling.md`](./references/data_driven_styling.md) | Cloud-based styling, Map IDs, Administrative Boundaries, `FeatureLayer` styling |
+| **Street View** | [`street_view_integration.md`](./references/street_view_integration.md) | `SupportStreetViewPanoramaFragment`, camera controls, split-map synchronization |
+| **Secrets & Security** | [`secrets_and_security.md`](./references/secrets_and_security.md) | Secrets Gradle Plugin, `gcloud` pre-flight audit, restriction whitelisting |

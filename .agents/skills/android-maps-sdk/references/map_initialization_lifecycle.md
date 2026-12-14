@@ -153,7 +153,29 @@ supportFragmentManager.beginTransaction()
 
 ---
 
-## 5. Lite Mode for Performance & RecyclerView
+## 5. Dark Mode (`MapColorScheme`) & Edge-to-Edge Insets
+
+### Supporting Dark Mode (`MapColorScheme`)
+Maps SDK `19.0.0+` supports native light/dark map themes via `GoogleMap.setMapColorScheme(...)` (or `GoogleMapOptions.mapColorScheme(...)`):
+```kotlin
+// Follow the device's system light/dark mode automatically
+map.mapColorScheme = MapColorScheme.FOLLOW_SYSTEM
+// Or force a specific scheme: MapColorScheme.DARK / MapColorScheme.LIGHT
+```
+
+### Edge-to-Edge `WindowInsets` & `map.setPadding(...)`
+On Android 15+ (`targetSdk 35+`), activities draw edge-to-edge behind system bars. Apply system bar insets via `map.setPadding(...)` so the Google logo, compass, zoom controls, and My Location button remain visible and tappable:
+```kotlin
+ViewCompat.setOnApplyWindowInsetsListener(mapContainer) { _, insets ->
+    val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+    googleMap?.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+    insets
+}
+```
+
+---
+
+## 6. Lite Mode for Performance & RecyclerView
 
 Lite Mode displays an image representation of the map at specified coordinates. It eliminates the overhead of OpenGL rendering and camera threads:
 

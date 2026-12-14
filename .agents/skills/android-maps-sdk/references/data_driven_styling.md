@@ -13,7 +13,7 @@ Data-Driven Styling requires:
 
 In XML layout:
 ```xml
-<fragment
+<androidx.fragment.app.FragmentContainerView
     android:id="@+id/map"
     android:name="com.google.android.gms.maps.SupportMapFragment"
     android:layout_width="match_parent"

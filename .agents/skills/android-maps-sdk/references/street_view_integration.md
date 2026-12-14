@@ -8,7 +8,7 @@ This guide provides recipes for embedding Google Street View panoramas, manipula
 
 ### Option A: `SupportStreetViewPanoramaFragment`
 ```xml
-<fragment
+<androidx.fragment.app.FragmentContainerView
     android:id="@+id/streetviewpanorama"
     android:name="com.google.android.gms.maps.SupportStreetViewPanoramaFragment"
     android:layout_width="match_parent"

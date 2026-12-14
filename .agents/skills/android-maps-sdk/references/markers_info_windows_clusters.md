@@ -1,10 +1,38 @@
-# Markers, Info Windows, and Marker Clustering
+# Markers, Advanced Markers, Info Windows, and Clustering
 
-This guide provides recipes for rendering points of interest, designing custom popup info windows, and clustering large datasets efficiently.
+This guide provides recipes for rendering points of interest with Advanced Markers and classic markers, designing custom popup info windows, and clustering large datasets efficiently.
 
 ---
 
-## 1. Marker Options & Custom Icons
+## 1. Advanced Markers (`AdvancedMarkerOptions` & `PinConfig`)
+
+Prefer **Advanced Markers** (`AdvancedMarkerOptions`) whenever your map uses a Cloud **Map ID** (`mapCapabilities.isAdvancedMarkersAvailable`). They support customizable vector pins (`PinConfig`), arbitrary Android `View` icons, and label/marker collision behavior without manual bitmap conversion:
+
+```kotlin
+if (map.mapCapabilities.isAdvancedMarkersAvailable) {
+    val pinConfig = PinConfig.builder()
+        .setBackgroundColor(Color.parseColor("#1A73E8"))
+        .setBorderColor(Color.WHITE)
+        .setGlyph(PinConfig.Glyph("1", Color.WHITE))
+        .build()
+
+    map.addMarker(
+        AdvancedMarkerOptions()
+            .position(LatLng(-34.0, 151.0))
+            .title("Sydney Opera House")
+            .icon(BitmapDescriptorFactory.fromPinConfig(pinConfig))
+            .collisionBehavior(
+                AdvancedMarkerOptions.CollisionBehavior.OPTIONAL_AND_HIDES_LOWER_PRIORITY
+            )
+    )
+}
+```
+
+You can also pass a live Android `View` directly via `.iconView(customView)` on `AdvancedMarkerOptions`.
+
+---
+
+## 2. Classic Marker Options & Custom Icons
 
 ### Adding Basic & Customized Markers
 ```kotlin
@@ -50,7 +78,7 @@ map.addMarker(
 
 ---
 
-## 2. Custom Info Windows (`InfoWindowAdapter`)
+## 3. Custom Info Windows (`InfoWindowAdapter`)
 
 Google Maps provides two levels of customization via `GoogleMap.InfoWindowAdapter`:
 - **`getInfoWindow(marker)`**: Replaces the entire info window frame (including the background bubble).
@@ -87,7 +115,7 @@ map.setOnInfoWindowClickListener { marker ->
 
 ---
 
-## 3. High-Performance Clustering (`ClusterManager`)
+## 4. High-Performance Clustering (`ClusterManager`)
 
 When displaying hundreds or thousands of markers, individual marker creation degrades performance. Use the `ClusterManager` from `android-maps-utils`.
 
