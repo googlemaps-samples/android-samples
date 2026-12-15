@@ -22,6 +22,7 @@ plugins {
 android {
     namespace = "com.google.maps.example.placesktx"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
     defaultConfig {
         applicationId = "com.google.maps.example.placesktx"
         minSdk = libs.versions.minSdk.get().toInt()
