@@ -26,6 +26,7 @@ plugins {
 android {
     namespace = "com.example.kotlindemos"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "com.example.kotlindemos"

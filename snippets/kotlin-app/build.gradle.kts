@@ -24,6 +24,7 @@ apply(from = rootProject.file("check_api_key.gradle.kts"))
 android {
     namespace = "com.example.snippets.kotlin"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "com.example.snippets.kotlin"

@@ -58,6 +58,7 @@ if (file("google-services.json").exists()) {
 android {
     namespace = "com.example.firemarkers"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "com.example.firemarkers"
