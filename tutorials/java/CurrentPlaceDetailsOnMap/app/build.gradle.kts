@@ -49,6 +49,7 @@ android {
 
     testOptions {
         unitTests {
+            isIncludeAndroidResources = true
             isReturnDefaultValues = true
         }
     }
@@ -63,7 +64,9 @@ dependencies {
     implementation(platform(libs.kotlin.bom))
     implementation(libs.material)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
     testImplementation(libs.truth)
+    testImplementation(libs.maps.testing.robolectric)
 }
 
 secrets {

@@ -49,6 +49,13 @@ android {
     }
 
     namespace = "com.example.mapwithmarker"
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+        }
+    }
 }
 
 dependencies {
@@ -56,6 +63,9 @@ dependencies {
     implementation(platform(libs.kotlin.bom))
     implementation(libs.appcompat)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.truth)
+    testImplementation(libs.maps.testing.robolectric)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
 }
