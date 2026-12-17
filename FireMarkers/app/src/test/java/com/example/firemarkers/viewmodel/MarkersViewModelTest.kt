@@ -16,6 +16,10 @@ package com.example.firemarkers.viewmodel
 import app.cash.turbine.test
 import com.example.firemarkers.CustomTestRunner
 import com.example.firemarkers.data.FirebaseConnection
+import com.example.firemarkers.data.ShapeData
+import com.example.firemarkers.data.ShapeMorphInterpolator
+import com.example.firemarkers.model.AnimationState
+import com.example.firemarkers.model.MarkerData
 import com.google.common.truth.Truth.assertThat
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
@@ -55,6 +59,7 @@ class MarkersViewModelTest {
     private val mockFirebaseDatabase: FirebaseDatabase = mock()
     private val mockMarkersRef: DatabaseReference = mock()
     private val mockAnimationRef: DatabaseReference = mock()
+    private val mockPushRef: DatabaseReference = mock()
 
     @Before
     fun setUp() {
@@ -64,6 +69,8 @@ class MarkersViewModelTest {
         whenever(mockFirebaseDatabase.getReference("animation")).thenReturn(mockAnimationRef)
         whenever(mockMarkersRef.addValueEventListener(any())).thenReturn(mock())
         whenever(mockAnimationRef.addValueEventListener(any())).thenReturn(mock())
+        whenever(mockMarkersRef.push()).thenReturn(mockPushRef)
+        whenever(mockPushRef.key).thenReturn("generated_key")
 
         viewModel = MarkersViewModel(mockFirebaseConnection)
     }
@@ -78,18 +85,14 @@ class MarkersViewModelTest {
         val listenerCaptor = argumentCaptor<ValueEventListener>()
         verify(mockAnimationRef).addValueEventListener(listenerCaptor.capture())
 
-        // Use Turbine to test the flow
         viewModel.isController.test {
-            // The initial value is always false
             assertThat(awaitItem()).isFalse()
 
-            // Simulate the Firebase update making this VM the controller
             val mockSnapshot = mockAnimationStateSnapshot(
-                MarkersViewModel.AnimationState(controllerId = viewModel.viewModelId),
+                AnimationState(controllerId = viewModel.viewModelId),
             )
             listenerCaptor.firstValue.onDataChange(mockSnapshot)
 
-            // Assert that the flow now emits true
             assertThat(awaitItem()).isTrue()
         }
     }
@@ -100,7 +103,7 @@ class MarkersViewModelTest {
         verify(mockAnimationRef).addValueEventListener(listenerCaptor.capture())
 
         val mockSnapshot = mockAnimationStateSnapshot(
-            MarkersViewModel.AnimationState(controllerId = "some-other-id"),
+            AnimationState(controllerId = "some-other-id"),
         )
         listenerCaptor.firstValue.onDataChange(mockSnapshot)
         testDispatcher.scheduler.advanceUntilIdle()
@@ -113,7 +116,7 @@ class MarkersViewModelTest {
         val listenerCaptor = argumentCaptor<ValueEventListener>()
         verify(mockAnimationRef).addValueEventListener(listenerCaptor.capture())
         val mockSnapshot = mockAnimationStateSnapshot(
-            MarkersViewModel.AnimationState(controllerId = "not-this-vm"),
+            AnimationState(controllerId = "not-this-vm"),
         )
         listenerCaptor.firstValue.onDataChange(mockSnapshot)
         testDispatcher.scheduler.advanceUntilIdle()
@@ -134,6 +137,65 @@ class MarkersViewModelTest {
 
         assertThat(stateMapCaptor.firstValue["controllerId"]).isEqualTo(viewModel.viewModelId)
         assertThat(stateMapCaptor.firstValue["running"]).isEqualTo(false)
+    }
+
+    @Test
+    fun `seedDatabase writes initial 56 markers and assigns controller`() = runTest {
+        viewModel.seedDatabase()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val animCaptor = argumentCaptor<Map<String, Any>>()
+        verify(mockAnimationRef).setValue(animCaptor.capture())
+        assertThat(animCaptor.firstValue["controllerId"]).isEqualTo(viewModel.viewModelId)
+
+        val markersCaptor = argumentCaptor<List<MarkerData>>()
+        verify(mockMarkersRef).setValue(markersCaptor.capture())
+        assertThat(markersCaptor.firstValue).hasSize(ShapeData.jackOLanternShape.size)
+    }
+
+    @Test
+    fun `clearMarkers removes markers and resets animation when controller`() = runTest {
+        val listenerCaptor = argumentCaptor<ValueEventListener>()
+        verify(mockAnimationRef).addValueEventListener(listenerCaptor.capture())
+        listenerCaptor.firstValue.onDataChange(
+            mockAnimationStateSnapshot(AnimationState(controllerId = viewModel.viewModelId)),
+        )
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.clearMarkers()
+
+        verify(mockMarkersRef).removeValue()
+        val animCaptor = argumentCaptor<Map<String, Any>>()
+        verify(mockAnimationRef).setValue(animCaptor.capture())
+        assertThat(animCaptor.firstValue["controllerId"]).isEqualTo(viewModel.viewModelId)
+        assertThat(animCaptor.firstValue["running"]).isEqualTo(false)
+        assertThat(animCaptor.firstValue).containsKey("timestamp")
+    }
+
+    @Test
+    fun `markers flow interpolates shape as fraction advances`() = runTest {
+        val markersListenerCaptor = argumentCaptor<ValueEventListener>()
+        val animListenerCaptor = argumentCaptor<ValueEventListener>()
+        verify(mockMarkersRef).addValueEventListener(markersListenerCaptor.capture())
+        verify(mockAnimationRef).addValueEventListener(animListenerCaptor.capture())
+
+        val seeded = ShapeMorphInterpolator.createInitialMarkers { "m1" }
+        val markersSnapshot = mockMarkersSnapshot(seeded)
+
+        viewModel.markers.test {
+            assertThat(awaitItem()).isEmpty()
+
+            markersListenerCaptor.firstValue.onDataChange(markersSnapshot)
+            val pumpkinFrame = awaitItem()
+            assertThat(pumpkinFrame).hasSize(ShapeData.jackOLanternShape.size)
+            assertThat(pumpkinFrame.first().label).isEqualTo("Pumpkin")
+
+            animListenerCaptor.firstValue.onDataChange(
+                mockAnimationStateSnapshot(AnimationState(fraction = 1.0)),
+            )
+            val treeFrame = awaitItem()
+            assertThat(treeFrame.first().label).isEqualTo("Tree")
+        }
     }
 
     @Test
@@ -159,10 +221,61 @@ class MarkersViewModelTest {
         assertThat(errorMessage).isEqualTo("Database error (animation): Test Error")
         job.cancel()
     }
+
+    @Test
+    fun `errorEvents emits permission denied guidance when access rejected`() = runTest {
+        val listenerCaptor = argumentCaptor<ValueEventListener>()
+        verify(mockMarkersRef).addValueEventListener(listenerCaptor.capture())
+
+        val error = mock<DatabaseError> {
+            on { code }.thenReturn(DatabaseError.PERMISSION_DENIED)
+            on { message }.thenReturn("Permission denied")
+        }
+
+        var errorMessage: String? = null
+        val job = launch(testDispatcher) {
+            viewModel.errorEvents.first {
+                errorMessage = it
+                true
+            }
+        }
+
+        listenerCaptor.firstValue.onCancelled(error)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertThat(errorMessage).isEqualTo("Permission Denied (markers): Check your Firebase Database Rules.")
+        job.cancel()
+    }
+
+    @Test
+    fun `clearing viewModel removes both Firebase database listeners`() {
+        val markersListenerCaptor = argumentCaptor<ValueEventListener>()
+        val animListenerCaptor = argumentCaptor<ValueEventListener>()
+        verify(mockMarkersRef).addValueEventListener(markersListenerCaptor.capture())
+        verify(mockAnimationRef).addValueEventListener(animListenerCaptor.capture())
+
+        val clearMethod = androidx.lifecycle.ViewModel::class.java.getDeclaredMethod("onCleared")
+        clearMethod.isAccessible = true
+        clearMethod.invoke(viewModel)
+
+        verify(mockMarkersRef).removeEventListener(markersListenerCaptor.firstValue)
+        verify(mockAnimationRef).removeEventListener(animListenerCaptor.firstValue)
+    }
 }
 
-private fun mockAnimationStateSnapshot(state: MarkersViewModel.AnimationState): DataSnapshot {
+private fun mockAnimationStateSnapshot(state: AnimationState): DataSnapshot {
     val mockSnapshot = mock<DataSnapshot>()
-    whenever(mockSnapshot.getValue(eq(MarkersViewModel.AnimationState::class.java))).thenReturn(state)
+    whenever(mockSnapshot.getValue(eq(AnimationState::class.java))).thenReturn(state)
     return mockSnapshot
+}
+
+private fun mockMarkersSnapshot(markers: List<MarkerData>): DataSnapshot {
+    val childSnapshots = markers.map { marker ->
+        mock<DataSnapshot>().also { child ->
+            whenever(child.getValue(eq(MarkerData::class.java))).thenReturn(marker)
+        }
+    }
+    return mock<DataSnapshot>().also { snapshot ->
+        whenever(snapshot.children).thenReturn(childSnapshots)
+    }
 }
