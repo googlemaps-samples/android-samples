@@ -76,7 +76,11 @@ dependencies {
     implementation(libs.material)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
-    androidTestImplementation(project(":visual-testing"))
+    androidTestImplementation(libs.maps.testing.visual) {
+        exclude(group = "androidx.compose")
+        exclude(group = "androidx.compose.ui")
+        exclude(group = "androidx.compose.runtime")
+    }
     androidTestImplementation(libs.uiautomator)
     // [END_EXCLUDE]
 
