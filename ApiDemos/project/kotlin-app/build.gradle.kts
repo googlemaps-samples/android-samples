@@ -20,6 +20,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.kotlin.power.assert)
     alias(libs.plugins.secrets.gradle.plugin)
 }
 
@@ -60,6 +61,10 @@ android {
     testOptions {
         // Each test runs in its own process, so a crashing demo does not abort the rest of the run.
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+        }
     }
 
     lint {
@@ -78,6 +83,19 @@ android {
             javaParameters.set(true)
         }
     }
+}
+
+powerAssert {
+    functions = listOf(
+        "kotlin.assert",
+        "kotlin.test.assertTrue",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertNotNull",
+        "com.google.maps.android.robolectric.powerassert.assertGeo",
+        "com.google.maps.android.robolectric.powerassert.assertMap",
+        "com.google.maps.android.robolectric.powerassert.assertMarker",
+    )
 }
 
 dependencies {
@@ -104,6 +122,10 @@ dependencies {
 
     // Tests
     testImplementation(libs.junit)
+    testImplementation(libs.ext.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.maps.testing.robolectric)
+    testImplementation(libs.maps.testing.golden)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.idling.resource)
     androidTestImplementation(libs.junit)
