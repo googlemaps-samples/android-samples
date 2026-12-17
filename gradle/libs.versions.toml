@@ -66,8 +66,8 @@ uiautomator = "2.4.1"
 mockk = "1.14.13"
 
 # Firebase
-firebaseBom = "35.2.0"
-firebaseDatabase = "23.0.0"
+firebaseBom = "35.3.0"
+firebaseDatabase = "23.0.1"
 
 # Third Party
 easypermissions = "3.0.0"
