@@ -58,6 +58,13 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+        }
+    }
 }
 
 // [START maps_android_play_services_maps_dependency]
@@ -71,6 +78,16 @@ dependencies {
     implementation(libs.material)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
+    testImplementation(libs.junit)
+    testImplementation(libs.ext.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.truth)
+    testImplementation(libs.maps.testing.robolectric)
+    testImplementation(libs.maps.testing.golden) {
+        exclude(group = "androidx.compose")
+        exclude(group = "androidx.compose.ui")
+        exclude(group = "androidx.compose.runtime")
+    }
     // [END_EXCLUDE]
 
     // Maps SDK for Android

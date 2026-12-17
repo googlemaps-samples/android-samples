@@ -21,14 +21,11 @@ import com.example.common_ui.catalog.Complexity
 import com.example.common_ui.catalog.Framework
 import com.example.common_ui.catalog.Sample
 import com.example.common_ui.databinding.CameraClampingDemoBinding
-import com.google.android.gms.maps.CameraUpdateFactory
+import com.example.kotlindemos.controllers.CameraClampingMapController
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.SupportMapFragment
-import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.awaitMap
-import com.google.maps.android.cameraIdleEvents
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 
@@ -52,13 +49,11 @@ import kotlinx.coroutines.launch
 class CameraClampingDemoActivity : SamplesBaseActivity() {
 
     internal lateinit var map: GoogleMap
+    private val mapController = CameraClampingMapController()
     private lateinit var binding: CameraClampingDemoBinding
 
-    /**
-     * Internal min zoom level that can be toggled via the demo.
-     */
-    private var minZoom = DEFAULT_MIN_ZOOM
-    private var maxZoom = DEFAULT_MAX_ZOOM
+    private var minZoom = CameraClampingMapController.DEFAULT_MIN_ZOOM
+    private var maxZoom = CameraClampingMapController.DEFAULT_MAX_ZOOM
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,6 +64,7 @@ class CameraClampingDemoActivity : SamplesBaseActivity() {
         val mapFragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         lifecycleScope.launch {
             map = mapFragment.awaitMap()
+            mapController.attachMap(map)
             updateCameraPosition()
             map.setOnCameraMoveListener {
                 updateCameraPosition()
@@ -86,39 +82,40 @@ class CameraClampingDemoActivity : SamplesBaseActivity() {
             minZoom = values[0]
             maxZoom = values[1]
             updateZoomLabel(minZoom, maxZoom)
-            if (fromUser && ::map.isInitialized) {
-                map.setMinZoomPreference(minZoom)
-                map.setMaxZoomPreference(maxZoom)
+            if (fromUser && mapController.isAttached()) {
+                mapController.setZoomBounds(minZoom, maxZoom)
             }
         }
 
         binding.clampZoomReset.setOnClickListener {
             resetMinMaxZoom()
-            binding.zoomRangeSlider.setValues(DEFAULT_MIN_ZOOM, DEFAULT_MAX_ZOOM)
-            updateZoomLabel(DEFAULT_MIN_ZOOM, DEFAULT_MAX_ZOOM)
-            if (::map.isInitialized) {
-                map.resetMinMaxZoomPreference()
-            }
+            binding.zoomRangeSlider.setValues(
+                CameraClampingMapController.DEFAULT_MIN_ZOOM,
+                CameraClampingMapController.DEFAULT_MAX_ZOOM,
+            )
+            updateZoomLabel(
+                CameraClampingMapController.DEFAULT_MIN_ZOOM,
+                CameraClampingMapController.DEFAULT_MAX_ZOOM,
+            )
+            mapController.resetZoomBounds()
             toast("Min/Max zoom preferences reset.")
         }
 
         binding.clampLatlngAdelaide.setOnClickListener {
             binding.latlngClampToggleGroup.check(R.id.clamp_latlng_adelaide)
-            map.setLatLngBoundsForCameraTarget(ADELAIDE_BOUNDS)
-            map.animateCamera(CameraUpdateFactory.newCameraPosition(ADELAIDE_CAMERA))
+            mapController.clampToAdelaide()
             binding.clampStatusText.text = getString(R.string.latlng_clamp_status_adelaide)
         }
 
         binding.clampLatlngPacific.setOnClickListener {
             binding.latlngClampToggleGroup.check(R.id.clamp_latlng_pacific)
-            map.setLatLngBoundsForCameraTarget(PACIFIC)
-            map.animateCamera(CameraUpdateFactory.newCameraPosition(PACIFIC_CAMERA))
+            mapController.clampToPacific()
             binding.clampStatusText.text = getString(R.string.latlng_clamp_status_pacific)
         }
 
         binding.clampLatlngReset.setOnClickListener {
             binding.latlngClampToggleGroup.clearChecked()
-            map.setLatLngBoundsForCameraTarget(null)
+            mapController.resetLatLngBounds()
             binding.clampStatusText.text = getString(R.string.latlng_clamp_status_none)
             toast("LatLngBounds clamp reset.")
         }
@@ -146,20 +143,11 @@ class CameraClampingDemoActivity : SamplesBaseActivity() {
     }
 
     private fun resetMinMaxZoom() {
-        minZoom = DEFAULT_MIN_ZOOM
-        maxZoom = DEFAULT_MAX_ZOOM
+        minZoom = CameraClampingMapController.DEFAULT_MIN_ZOOM
+        maxZoom = CameraClampingMapController.DEFAULT_MAX_ZOOM
     }
 
     companion object {
-        private val TAG = CameraClampingDemoActivity::class.java.name
-        private const val ZOOM_DELTA = 2.0f
-        private const val DEFAULT_MIN_ZOOM = 2.0f
-        private const val DEFAULT_MAX_ZOOM = 21.0f
-        val ADELAIDE_BOUNDS = LatLngBounds(LatLng(-35.0, 138.58), LatLng(-34.9, 138.61))
-        private val ADELAIDE_CAMERA = CameraPosition.Builder()
-            .target(LatLng(-34.92873, 138.59995)).zoom(20.0f).bearing(0f).tilt(0f).build()
-        private val PACIFIC = LatLngBounds(LatLng(-15.0, 165.0), LatLng(15.0, -165.0))
-        private val PACIFIC_CAMERA = CameraPosition.Builder()
-            .target(LatLng(0.0, (-180).toDouble())).zoom(4.0f).bearing(0f).tilt(0f).build()
+        val ADELAIDE_BOUNDS: LatLngBounds = CameraClampingMapController.ADELAIDE_BOUNDS
     }
 }

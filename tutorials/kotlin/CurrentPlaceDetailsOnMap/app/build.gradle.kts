@@ -58,6 +58,7 @@ android {
 
     testOptions {
         unitTests {
+            isIncludeAndroidResources = true
             isReturnDefaultValues = true
         }
     }
@@ -75,7 +76,10 @@ powerAssert {
         "kotlin.test.assertTrue",
         "kotlin.test.assertEquals",
         "kotlin.test.assertNull",
-        "kotlin.test.assertNotNull"
+        "kotlin.test.assertNotNull",
+        "com.google.maps.android.robolectric.powerassert.assertGeo",
+        "com.google.maps.android.robolectric.powerassert.assertMap",
+        "com.google.maps.android.robolectric.powerassert.assertMarker",
     )
 }
 
@@ -93,6 +97,15 @@ dependencies {
     implementation(libs.volley)
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
+    testImplementation(libs.ext.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.maps.testing.robolectric)
+    testImplementation(libs.maps.testing.golden) {
+        exclude(group = "androidx.compose")
+        exclude(group = "androidx.compose.ui")
+        exclude(group = "androidx.compose.runtime")
+    }
     implementation(libs.core.ktx)
     implementation(libs.kotlin.stdlib)
     implementation(libs.material)

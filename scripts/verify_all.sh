@@ -41,16 +41,20 @@ MODULES=(
     ":ApiDemos:java-app"
     ":ApiDemos:kotlin-app"
     ":ApiDemos:common-ui"
-    ":visual-testing"
+    ":ApiDemos:reviewer"
     ":FireMarkers:app"
     ":WearOS:Wearable"
+    ":snippets:common"
     ":snippets:java-app"
-    ":snippets:app-utils"
+    ":snippets:kotlin-app"
+    ":snippets:app-compose"
+    ":snippets:app-places-ktx"
     ":tutorials:kotlin:Polygons"
     ":tutorials:java:CurrentPlaceDetailsOnMap"
     ":tutorials:kotlin:CurrentPlaceDetailsOnMap"
     ":tutorials:java:MapWithMarker"
     ":tutorials:kotlin:MapWithMarker"
+    ":library"
 )
 
 # Parse arguments

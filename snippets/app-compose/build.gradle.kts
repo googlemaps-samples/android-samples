@@ -17,6 +17,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.power.assert)
     alias(libs.plugins.secrets.gradle.plugin)
 }
 
@@ -69,6 +70,26 @@ android {
             languageVersion.set(JavaLanguageVersion.of(21))
         }
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+        }
+    }
+}
+
+powerAssert {
+    functions = listOf(
+        "kotlin.assert",
+        "kotlin.test.assertTrue",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertNotNull",
+        "com.google.maps.android.robolectric.powerassert.assertGeo",
+        "com.google.maps.android.robolectric.powerassert.assertMap",
+        "com.google.maps.android.robolectric.powerassert.assertMarker",
+    )
 }
 
 // [START maps_android_compose_dependency]
@@ -104,6 +125,18 @@ dependencies {
     //    implementation("com.google.maps.android:maps-compose:8.4.0")
 }
 // [END maps_android_compose_dependency]
+
+dependencies {
+    testImplementation(libs.junit)
+    testImplementation(libs.ext.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.maps.testing.robolectric)
+    testImplementation(libs.maps.testing.golden)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.ui.test.junit4)
+    debugImplementation(libs.ui.test.manifest)
+}
 
 secrets {
     // To add your Maps API key to this project:

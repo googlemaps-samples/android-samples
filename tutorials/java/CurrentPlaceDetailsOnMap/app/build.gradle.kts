@@ -49,6 +49,7 @@ android {
 
     testOptions {
         unitTests {
+            isIncludeAndroidResources = true
             isReturnDefaultValues = true
         }
     }
@@ -63,7 +64,15 @@ dependencies {
     implementation(platform(libs.kotlin.bom))
     implementation(libs.material)
     testImplementation(libs.junit)
+    testImplementation(libs.ext.junit)
+    testImplementation(libs.robolectric)
     testImplementation(libs.truth)
+    testImplementation(libs.maps.testing.robolectric)
+    testImplementation(libs.maps.testing.golden) {
+        exclude(group = "androidx.compose")
+        exclude(group = "androidx.compose.ui")
+        exclude(group = "androidx.compose.runtime")
+    }
 }
 
 secrets {
