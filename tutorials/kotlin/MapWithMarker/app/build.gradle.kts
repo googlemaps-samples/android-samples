@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     id("com.android.application")
     id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
+    alias(libs.plugins.kotlin.power.assert)
 }
 
 android {
@@ -51,6 +52,26 @@ android {
     }
 
     namespace = "com.example.mapwithmarker"
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+        }
+    }
+}
+
+powerAssert {
+    functions = listOf(
+        "kotlin.assert",
+        "kotlin.test.assertTrue",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertNotNull",
+        "com.google.maps.android.robolectric.powerassert.assertGeo",
+        "com.google.maps.android.robolectric.powerassert.assertMap",
+        "com.google.maps.android.robolectric.powerassert.assertMarker",
+    )
 }
 
 kotlin {
@@ -67,6 +88,8 @@ dependencies {
 
     // Tests
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.maps.testing.robolectric)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
 }

@@ -17,6 +17,7 @@
 plugins {
     id("com.android.application")
     id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
+    alias(libs.plugins.kotlin.power.assert)
 }
 
 android {
@@ -56,6 +57,26 @@ android {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+        }
+    }
+}
+
+powerAssert {
+    functions = listOf(
+        "kotlin.assert",
+        "kotlin.test.assertTrue",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertNotNull",
+        "com.google.maps.android.robolectric.powerassert.assertGeo",
+        "com.google.maps.android.robolectric.powerassert.assertMap",
+        "com.google.maps.android.robolectric.powerassert.assertMarker",
+    )
 }
 
 // [START maps_wear_os_dependencies]
@@ -107,6 +128,13 @@ dependencies {
     //    androidTestImplementation("junit:junit:4.13.2")
 }
 // [END maps_wear_os_dependencies]
+
+dependencies {
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.wearable.compile)
+    testImplementation(libs.maps.testing.robolectric)
+}
 
 secrets {
     // To add your Maps API key to this project:
