@@ -19,13 +19,12 @@ import android.widget.Toast;
 import com.example.common_ui.catalog.Complexity;
 import com.example.common_ui.catalog.Framework;
 import com.example.common_ui.catalog.Sample;
-import com.google.android.gms.maps.CameraUpdateFactory;
+import com.example.mapdemo.controllers.CameraClampingMapController;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.GoogleMap.OnCameraIdleListener;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.CameraPosition;
-import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.LatLngBounds;
 
 /** This shows how to constrain the camera to specific boundaries and zoom levels. */
@@ -49,31 +48,13 @@ public class CameraClampingDemoActivity extends SamplesBaseActivity
 
     private static final String TAG = CameraClampingDemoActivity.class.getSimpleName();
 
-    private static final float ZOOM_DELTA = 2.0f;
-    private static final float DEFAULT_MIN_ZOOM = 2.0f;
-    private static final float DEFAULT_MAX_ZOOM = 21.0f;
+    private static final float DEFAULT_MIN_ZOOM = CameraClampingMapController.DEFAULT_MIN_ZOOM;
+    private static final float DEFAULT_MAX_ZOOM = CameraClampingMapController.DEFAULT_MAX_ZOOM;
 
-    static final LatLngBounds ADELAIDE_BOUNDS =
-            new LatLngBounds(new LatLng(-35.0, 138.58), new LatLng(-34.9, 138.61));
-    private static final CameraPosition ADELAIDE_CAMERA =
-            new CameraPosition.Builder()
-                    .target(new LatLng(-34.92873, 138.59995))
-                    .zoom(20.0f)
-                    .bearing(0)
-                    .tilt(0)
-                    .build();
-
-    private static final LatLngBounds PACIFIC =
-            new LatLngBounds(new LatLng(-15.0, 165.0), new LatLng(15.0, -165.0));
-    private static final CameraPosition PACIFIC_CAMERA =
-            new CameraPosition.Builder()
-                    .target(new LatLng(0, -180))
-                    .zoom(4.0f)
-                    .bearing(0)
-                    .tilt(0)
-                    .build();
+    static final LatLngBounds ADELAIDE_BOUNDS = CameraClampingMapController.ADELAIDE_BOUNDS;
 
     protected GoogleMap mMap;
+    private final CameraClampingMapController mapController = new CameraClampingMapController();
 
     /** Internal min zoom level that can be toggled via the demo. */
     private float mMinZoom;
@@ -100,9 +81,8 @@ public class CameraClampingDemoActivity extends SamplesBaseActivity
             mMinZoom = values.get(0);
             mMaxZoom = values.get(1);
             updateZoomLabel(mMinZoom, mMaxZoom);
-            if (fromUser && mMap != null) {
-                mMap.setMinZoomPreference(mMinZoom);
-                mMap.setMaxZoomPreference(mMaxZoom);
+            if (fromUser && mapController.isAttached()) {
+                mapController.setZoomBounds(mMinZoom, mMaxZoom);
             }
         });
 
@@ -126,6 +106,7 @@ public class CameraClampingDemoActivity extends SamplesBaseActivity
     @Override
     public void onMapReady(GoogleMap map) {
         mMap = map;
+        mapController.attachMap(map);
         map.setOnCameraMoveListener(this);
         map.setOnCameraIdleListener(this);
         updateCameraPosition();
@@ -186,8 +167,7 @@ public class CameraClampingDemoActivity extends SamplesBaseActivity
             return;
         }
         binding.latlngClampToggleGroup.check(com.example.common_ui.R.id.clamp_latlng_adelaide);
-        mMap.setLatLngBoundsForCameraTarget(ADELAIDE_BOUNDS);
-        mMap.animateCamera(CameraUpdateFactory.newCameraPosition(ADELAIDE_CAMERA));
+        mapController.clampToAdelaide();
         binding.clampStatusText.setText(
                 getString(com.example.common_ui.R.string.latlng_clamp_status_adelaide));
     }
@@ -197,8 +177,7 @@ public class CameraClampingDemoActivity extends SamplesBaseActivity
             return;
         }
         binding.latlngClampToggleGroup.check(com.example.common_ui.R.id.clamp_latlng_pacific);
-        mMap.setLatLngBoundsForCameraTarget(PACIFIC);
-        mMap.animateCamera(CameraUpdateFactory.newCameraPosition(PACIFIC_CAMERA));
+        mapController.clampToPacific();
         binding.clampStatusText.setText(
                 getString(com.example.common_ui.R.string.latlng_clamp_status_pacific));
     }
@@ -208,8 +187,7 @@ public class CameraClampingDemoActivity extends SamplesBaseActivity
             return;
         }
         binding.latlngClampToggleGroup.clearChecked();
-        // Setting bounds to null removes any previously set bounds.
-        mMap.setLatLngBoundsForCameraTarget(null);
+        mapController.resetLatLngBounds();
         binding.clampStatusText.setText(
                 getString(com.example.common_ui.R.string.latlng_clamp_status_none));
         toast("LatLngBounds clamp reset.");
@@ -219,9 +197,7 @@ public class CameraClampingDemoActivity extends SamplesBaseActivity
         resetMinMaxZoom();
         binding.zoomRangeSlider.setValues(DEFAULT_MIN_ZOOM, DEFAULT_MAX_ZOOM);
         updateZoomLabel(DEFAULT_MIN_ZOOM, DEFAULT_MAX_ZOOM);
-        if (mMap != null) {
-            mMap.resetMinMaxZoomPreference();
-        }
+        mapController.resetZoomBounds();
         toast("Min/Max zoom preferences reset.");
     }
 }
