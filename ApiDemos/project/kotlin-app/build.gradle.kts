@@ -109,7 +109,7 @@ dependencies {
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.truth)
-    androidTestImplementation(project(":visual-testing"))
+    androidTestImplementation(libs.maps.testing.visual)
     androidTestImplementation(libs.uiautomator)
     androidTestImplementation(libs.androidx.test.rules)
     androidTestUtil(libs.androidx.test.orchestrator)

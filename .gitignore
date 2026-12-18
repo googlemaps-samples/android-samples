@@ -22,5 +22,9 @@ sydney_final.png
 *_sydney.png
 *_verified.png
 !**/assets/screenshots/*.png
+!**/src/test/resources/goldens/*.png
+!**/src/androidTest/assets/goldens/*.png
+*_actual.png
+*_diff.png
 __pycache__/
 *.pyc

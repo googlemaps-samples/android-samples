@@ -62,9 +62,13 @@ jobs:
       matrix:
         include:
           - module: ':ApiDemos:java-app'
-            smoke-package: com.example.mapdemo.smoke
+            test-args: '-Pandroid.testInstrumentationRunnerArguments.notPackage=com.example.mapdemo.smoke'
           - module: ':ApiDemos:kotlin-app'
-            smoke-package: com.example.kotlindemos.smoke
+            test-args: '-Pandroid.testInstrumentationRunnerArguments.notPackage=com.example.kotlindemos.smoke'
+          - module: ':snippets:java-app'
+            test-args: ''
+          - module: ':snippets:kotlin-app'
+            test-args: ''
 
     steps:
       - name: Checkout Repo
@@ -90,10 +94,15 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Inject Maps API key
+      - name: Inject Maps and optional Gemini API keys
         env:
           MAPS_API_KEY: ${{ secrets.ACTIONS_API_KEY }}
-        run: echo "MAPS_API_KEY=$MAPS_API_KEY" >> ./secrets.properties
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          echo "MAPS_API_KEY=$MAPS_API_KEY" >> ./secrets.properties
+          if [ -n "$GEMINI_API_KEY" ]; then
+            echo "GEMINI_API_KEY=$GEMINI_API_KEY" >> ./secrets.properties
+          fi
 
       - name: Run instrumentation tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -105,12 +114,14 @@ jobs:
           # The demo smoke tests run in their own workflow on a newer emulator image.
           script: >-
             ./gradlew ${{ matrix.module }}:connectedDebugAndroidTest --stacktrace
-            -Pandroid.testInstrumentationRunnerArguments.notPackage=${{ matrix.smoke-package }}
+            ${{ matrix.test-args }}
 
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: instrumentation-reports-${{ strategy.job-index }}
-          path: ApiDemos/project/*/build/reports
+          path: |
+            ApiDemos/project/*/build/reports
+            snippets/*/build/reports
           if-no-files-found: warn

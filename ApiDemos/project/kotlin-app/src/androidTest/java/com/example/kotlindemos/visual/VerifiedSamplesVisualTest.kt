@@ -28,6 +28,7 @@ import com.example.kotlindemos.MapColorSchemeActivity
 import com.example.kotlindemos.MarkerDemoActivity
 import com.example.kotlindemos.TileOverlayDemoActivity
 import com.example.kotlindemos.VisibleRegionDemoActivity
+import com.google.maps.android.testing.visual.BaseVisualTest
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,16 +36,16 @@ import org.junit.runner.RunWith
 /**
  * On-device visual verification test suite covering the 9 calibrated samples.
  *
- * Exercises the multi-state gestures calibrated during evaluation descent spelunk_2026y09m14d_13h59m56s
- * and asserts visual correctness against declared @Sample contracts using Gemini Multimodal AI.
+ * Exercises multi-state gestures and asserts visual correctness against committed APK asset
+ * goldens with Gemini Multimodal AI fallback via [BaseVisualTest].
  */
 @RunWith(AndroidJUnit4::class)
-class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
+class VerifiedSamplesVisualTest : BaseVisualTest() {
 
     @Test
     fun testCameraDemoVisuals() = runBlocking {
         ActivityScenario.launch(CameraDemoActivity::class.java).use {
-            waitForMap()
+            waitForMapRendering(timeoutSeconds = 5)
             // Click Stop button to interrupt initial scroll
             uiDevice.findObject(By.res(context.packageName, "stop_animation"))?.click()
             Thread.sleep(800)
@@ -56,9 +57,10 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
             Thread.sleep(1500)
 
             val bitmap = captureScreenshot("camera_demo_verified.png")
-            verifyScreenshotWithGemini(
-                bitmap,
-                """
+            verifyScreenshotWithGoldenFallback(
+                testName = "camera_demo_verified",
+                screenshotBitmap = bitmap,
+                prompt = """
                 Please act as a QA visual verifier. Analyze this screenshot of CameraDemoActivity.
                 Verify that:
                 1. A Google Map is rendered showing Sydney or Bondi.
@@ -73,7 +75,7 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
     @Test
     fun testVisibleRegionDemoVisuals() = runBlocking {
         ActivityScenario.launch(VisibleRegionDemoActivity::class.java).use {
-            waitForMap()
+            waitForMapRendering(timeoutSeconds = 5)
             // Tap "Actions ▾" popup menu button
             uiDevice.findObject(By.res(context.packageName, "camera_actions_button"))?.click()
             Thread.sleep(1000)
@@ -84,9 +86,10 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
             Thread.sleep(2000)
 
             val bitmap = captureScreenshot("visible_region_verified.png")
-            verifyScreenshotWithGemini(
-                bitmap,
-                """
+            verifyScreenshotWithGoldenFallback(
+                testName = "visible_region_verified",
+                screenshotBitmap = bitmap,
+                prompt = """
                 Please act as a QA visual verifier. Analyze this screenshot of VisibleRegionDemoActivity.
                 Verify that:
                 1. The map is visible and framed on Sydney / Opera House bounds.
@@ -101,7 +104,7 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
     @Test
     fun testMarkerDemoVisuals() = runBlocking {
         ActivityScenario.launch(MarkerDemoActivity::class.java).use {
-            waitForMap()
+            waitForMapRendering(timeoutSeconds = 5)
             // Toggle Flat checkbox
             uiDevice.findObject(By.res(context.packageName, "flat"))?.click()
             Thread.sleep(800)
@@ -117,9 +120,10 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
             Thread.sleep(1200)
 
             val bitmap = captureScreenshot("marker_demo_verified.png")
-            verifyScreenshotWithGemini(
-                bitmap,
-                """
+            verifyScreenshotWithGoldenFallback(
+                testName = "marker_demo_verified",
+                screenshotBitmap = bitmap,
+                prompt = """
                 Please act as a QA visual verifier. Analyze this screenshot of MarkerDemoActivity.
                 Verify that:
                 1. Multiple markers are displayed on the map with custom rotation applied.
@@ -134,7 +138,7 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
     @Test
     fun testDataDrivenBoundariesVisuals() = runBlocking {
         ActivityScenario.launch(DataDrivenBoundariesActivity::class.java).use {
-            waitForMap(4000)
+            waitForMapRendering(timeoutSeconds = 5)
             // Tap "US" button
             uiDevice.findObject(By.res(context.packageName, "button_us"))?.click()
             Thread.sleep(3500)
@@ -147,9 +151,10 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
             Thread.sleep(1500)
 
             val bitmap = captureScreenshot("data_driven_boundaries_verified.png")
-            verifyScreenshotWithGemini(
-                bitmap,
-                """
+            verifyScreenshotWithGoldenFallback(
+                testName = "data_driven_boundaries_verified",
+                screenshotBitmap = bitmap,
+                prompt = """
                 Please act as a QA visual verifier. Analyze this screenshot of DataDrivenBoundariesActivity.
                 Verify that:
                 1. The map is centered on the United States.
@@ -164,7 +169,7 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
     @Test
     fun testDataDrivenDatasetStylingVisuals() = runBlocking {
         ActivityScenario.launch(DataDrivenDatasetStylingActivity::class.java).use {
-            waitForMap(4000)
+            waitForMapRendering(timeoutSeconds = 5)
             // Tap "New York" button
             uiDevice.findObject(By.res(context.packageName, "button_ny"))?.click()
             Thread.sleep(3500)
@@ -173,9 +178,10 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
             Thread.sleep(3500)
 
             val bitmap = captureScreenshot("data_driven_datasets_verified.png")
-            verifyScreenshotWithGemini(
-                bitmap,
-                """
+            verifyScreenshotWithGoldenFallback(
+                testName = "data_driven_datasets_verified",
+                screenshotBitmap = bitmap,
+                prompt = """
                 Please act as a QA visual verifier. Analyze this screenshot of DataDrivenDatasetStylingActivity.
                 Verify that:
                 1. The map is centered on Kyoto with custom dataset feature styling applied.
@@ -189,7 +195,7 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
     @Test
     fun testCloudBasedMapStylingVisuals() = runBlocking {
         ActivityScenario.launch(CloudBasedMapStylingDemoActivity::class.java).use {
-            waitForMap()
+            waitForMapRendering(timeoutSeconds = 5)
             // Tap Satellite button
             uiDevice.findObject(By.res(context.packageName, "styling_satellite_mode"))?.click()
             Thread.sleep(2500)
@@ -201,9 +207,10 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
             Thread.sleep(2500)
 
             val bitmap = captureScreenshot("cloud_styling_verified.png")
-            verifyScreenshotWithGemini(
-                bitmap,
-                """
+            verifyScreenshotWithGoldenFallback(
+                testName = "cloud_styling_verified",
+                screenshotBitmap = bitmap,
+                prompt = """
                 Please act as a QA visual verifier. Analyze this screenshot of CloudBasedMapStylingDemoActivity.
                 Verify that:
                 1. The map renders Cloud-based map styling with terrain contours or photographic layers.
@@ -217,7 +224,7 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
     @Test
     fun testMapColorSchemeVisuals() = runBlocking {
         ActivityScenario.launch(MapColorSchemeActivity::class.java).use {
-            waitForMap()
+            waitForMapRendering(timeoutSeconds = 5)
             // Tap Light mode
             uiDevice.findObject(By.res(context.packageName, "map_color_light_mode"))?.click()
             Thread.sleep(1500)
@@ -229,9 +236,10 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
             Thread.sleep(1500)
 
             val bitmap = captureScreenshot("map_color_scheme_verified.png")
-            verifyScreenshotWithGemini(
-                bitmap,
-                """
+            verifyScreenshotWithGoldenFallback(
+                testName = "map_color_scheme_verified",
+                screenshotBitmap = bitmap,
+                prompt = """
                 Please act as a QA visual verifier. Analyze this screenshot of MapColorSchemeActivity.
                 Verify that:
                 1. The map is rendered with the selected color scheme applied.
@@ -245,7 +253,7 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
     @Test
     fun testGroundOverlayVisuals() = runBlocking {
         ActivityScenario.launch(GroundOverlayDemoActivity::class.java).use {
-            waitForMap()
+            waitForMapRendering(timeoutSeconds = 5)
             // Drag transparency seekbar
             val transparencyBar = uiDevice.findObject(By.res(context.packageName, "transparencySeekBar"))
             transparencyBar?.let { bar ->
@@ -258,9 +266,10 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
             Thread.sleep(1500)
 
             val bitmap = captureScreenshot("ground_overlay_verified.png")
-            verifyScreenshotWithGemini(
-                bitmap,
-                """
+            verifyScreenshotWithGoldenFallback(
+                testName = "ground_overlay_verified",
+                screenshotBitmap = bitmap,
+                prompt = """
                 Please act as a QA visual verifier. Analyze this screenshot of GroundOverlayDemoActivity.
                 Verify that:
                 1. The historical 1922 Newark map ground overlay is pinned to geographic coordinates.
@@ -275,7 +284,7 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
     @Test
     fun testTileOverlayVisuals() = runBlocking {
         ActivityScenario.launch(TileOverlayDemoActivity::class.java).use {
-            waitForMap()
+            waitForMapRendering(timeoutSeconds = 5)
             // Toggle Fade In checkbox
             uiDevice.findObject(By.res(context.packageName, "fade_in_toggle"))?.click()
             Thread.sleep(800)
@@ -288,9 +297,10 @@ class VerifiedSamplesVisualTest : BaseVisualVerificationTest() {
             Thread.sleep(1000)
 
             val bitmap = captureScreenshot("tile_overlay_verified.png")
-            verifyScreenshotWithGemini(
-                bitmap,
-                """
+            verifyScreenshotWithGoldenFallback(
+                testName = "tile_overlay_verified",
+                screenshotBitmap = bitmap,
+                prompt = """
                 Please act as a QA visual verifier. Analyze this screenshot of TileOverlayDemoActivity.
                 Verify that:
                 1. Lunar surface tiles from the custom TileProvider are rendered over the map surface.

@@ -65,3 +65,22 @@ extra["isCI"] = isCI
 // `local.defaults.properties` so contributors can build and run tests without an API key.
 extra["requiredSecrets"] = listOf("MAPS_API_KEY")
 apply(from = "gradle/secrets-enforcement.gradle.kts")
+
+// AGP 9 gives host (unit) tests their own manifest placeholders, so tests that merge the app
+// manifest (isIncludeAndroidResources) need the API keys set by secrets-gradle-plugin.
+subprojects {
+    plugins.withId("com.android.application") {
+        extensions.configure<com.android.build.api.variant.ApplicationAndroidComponentsExtension> {
+            onVariants { variant ->
+                variant.hostTests.values.forEach { hostTest ->
+                    hostTest.manifestPlaceholders.putAll(variant.manifestPlaceholders)
+                }
+            }
+        }
+    }
+    tasks.withType<Test>().configureEach {
+        providers.systemProperty("maps.golden.record").orNull?.let {
+            systemProperty("maps.golden.record", it)
+        }
+    }
+}
