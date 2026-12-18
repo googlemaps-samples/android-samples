@@ -42,6 +42,7 @@ plugins {
     // ---------------------------------------------------------------------------------------------
     alias(libs.plugins.secrets.gradle.plugin) // Manages secrets and API keys.
     alias(libs.plugins.kotlin.serialization)  // Provides Kotlin serialization capabilities.
+    alias(libs.plugins.kotlin.power.assert)
 }
 
 hilt {
@@ -93,9 +94,29 @@ android {
         }
     }
 
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+        }
+    }
+
     lint {
         sarifOutput = layout.buildDirectory.file("reports/lint-results-debug.sarif").get().asFile
     }
+}
+
+powerAssert {
+    functions = listOf(
+        "kotlin.assert",
+        "kotlin.test.assertTrue",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertNotNull",
+        "com.google.maps.android.robolectric.powerassert.assertGeo",
+        "com.google.maps.android.robolectric.powerassert.assertMap",
+        "com.google.maps.android.robolectric.powerassert.assertMarker",
+    )
 }
 
 dependencies {
@@ -167,6 +188,10 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.truth)
     testImplementation(libs.mockito.kotlin)
+    testImplementation(libs.maps.testing.robolectric)
+    testImplementation(libs.maps.testing.golden)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.ui.test.junit4)
 
     // ---------------------------------------------------------------------------------------------
     //                                     Flow Testing
