@@ -16,6 +16,7 @@
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.power.assert)
     alias(libs.plugins.secrets.gradle.plugin)
 }
 
@@ -60,6 +61,26 @@ android {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+        }
+    }
+}
+
+powerAssert {
+    functions = listOf(
+        "kotlin.assert",
+        "kotlin.test.assertTrue",
+        "kotlin.test.assertEquals",
+        "kotlin.test.assertNull",
+        "kotlin.test.assertNotNull",
+        "com.google.maps.android.robolectric.powerassert.assertGeo",
+        "com.google.maps.android.robolectric.powerassert.assertMap",
+        "com.google.maps.android.robolectric.powerassert.assertMarker",
+    )
 }
 
 // [START maps_android_ktx_install_snippet]
@@ -82,6 +103,14 @@ dependencies {
         exclude(group = "androidx.compose.runtime")
     }
     androidTestImplementation(libs.uiautomator)
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.maps.testing.robolectric)
+    testImplementation(libs.maps.testing.golden) {
+        exclude(group = "androidx.compose")
+        exclude(group = "androidx.compose.ui")
+        exclude(group = "androidx.compose.runtime")
+    }
     // [END_EXCLUDE]
 
     // Maps SDK for Android Utils library (includes KTX extensions)
