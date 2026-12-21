@@ -73,8 +73,6 @@ firebaseDatabase = "23.0.1"
 # Third Party
 easypermissions = "3.0.0"
 volley = "1.2.1"
-ktor = "3.6.2"
-kotlinxSerialization = "1.13.0"
 
 # Code formatting
 spotless = "8.12.0"
@@ -166,11 +164,6 @@ firebase-database = { module = "com.google.firebase:firebase-database", version.
 # Third Party
 easypermissions = { group = "pub.devrel", name = "easypermissions", version.ref = "easypermissions" }
 volley = { group = "com.android.volley", name = "volley", version.ref = "volley" }
-ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
-ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
-ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
-ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
-kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }

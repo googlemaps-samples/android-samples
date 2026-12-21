@@ -110,6 +110,7 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.truth)
     androidTestImplementation(libs.maps.testing.visual) {
+        // Exclude maps-testing-golden so this View-only app does not pull Compose UI into androidTest consistent resolution.
         exclude(group = "com.google.maps.android", module = "maps-testing-golden")
     }
     androidTestImplementation(libs.uiautomator)
