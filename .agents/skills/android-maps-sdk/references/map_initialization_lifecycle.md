@@ -180,7 +180,9 @@ ViewCompat.setOnApplyWindowInsetsListener(mapContainer) { _, insets ->
 Lite Mode displays an image representation of the map at specified coordinates. It eliminates the overhead of OpenGL rendering and camera threads:
 
 ```kotlin
-val options = GoogleMapOptions().liteMode(true)
+val options = GoogleMapOptions()
+    .liteMode(true)
+    .mapColorScheme(MapColorScheme.LIGHT)
 val liteMapView = MapView(context, options)
 liteMapView.onCreate(null)
 liteMapView.getMapAsync { map ->

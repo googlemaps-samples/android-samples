@@ -15,7 +15,7 @@
 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:map="http://schemas.android.com/tools"
+    xmlns:map="http://schemas.android.com/apk/res-auto"
     android:id="@+id/card_container"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -48,6 +48,7 @@
             android:layout_width="match_parent"
             android:layout_height="160dp"
             map:liteMode="true"
+            map:mapColorScheme="light"
             map:mapType="none" />
 
     </LinearLayout>
