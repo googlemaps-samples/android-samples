@@ -80,7 +80,3 @@ project(":tutorials:kotlin:MapWithMarker").projectDir = file("tutorials/kotlin/M
 // Add others as needed, starting with these for now
 include(":library")
 
-// Visual Testing
-include(":visual-testing")
-project(":visual-testing").projectDir = file("visual-testing")
-

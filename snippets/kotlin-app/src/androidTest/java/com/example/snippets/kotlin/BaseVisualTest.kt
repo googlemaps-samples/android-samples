@@ -21,11 +21,14 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.os.Environment
+import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
-import com.google.maps.android.visualtesting.GeminiVisualTestHelper
+import com.google.maps.android.testing.visual.GeminiVisualTestHelper
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import java.io.File
@@ -44,7 +47,7 @@ abstract class BaseVisualTest {
     protected fun captureScreenshot(filename: String = "screenshot_${System.currentTimeMillis()}.png"): Bitmap {
         val rawFile =
             File(
-                android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS),
+                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
                 "raw_$filename",
             )
         val screenshotTaken = uiDevice.takeScreenshot(rawFile)
@@ -56,14 +59,14 @@ abstract class BaseVisualTest {
         val scaledBitmap = Bitmap.createScaledBitmap(rawBitmap, rawBitmap.width / 4, rawBitmap.height / 4, true)
         val screenshotFile =
             File(
-                android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS),
+                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
                 filename,
             )
         screenshotFile.outputStream().use { out ->
             scaledBitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
         }
 
-        android.util.Log.i("BaseVisualTest", "Scaled 25% screenshot saved to device: ${screenshotFile.absolutePath}")
+        Log.i("BaseVisualTest", "Scaled 25% screenshot saved to device: ${screenshotFile.absolutePath}")
 
         return scaledBitmap
     }
@@ -79,7 +82,7 @@ abstract class BaseVisualTest {
     protected suspend fun verifyScreenshotWithGemini(screenshotBitmap: Bitmap, prompt: String) {
         if (geminiApiKey != "YOUR_GEMINI_API_KEY") {
             val geminiResponse = helper.analyzeImage(screenshotBitmap, prompt, geminiApiKey)
-            android.util.Log.i("BaseVisualTest", "Gemini's analysis: $geminiResponse")
+            Log.i("BaseVisualTest", "Gemini's analysis: $geminiResponse")
             assertTrue(
                 "Visual verification failed. Gemini response: $geminiResponse",
                 geminiResponse?.contains("PASSED", ignoreCase = true) == true,
@@ -105,7 +108,7 @@ abstract class BaseVisualTest {
 
             uiDevice.wait(Until.hasObject(By.pkg(context.packageName).depth(0)), 10000)
             waitForMapRendering(60)
-            kotlinx.coroutines.delay(5000) // Pause for map tiles, camera animations, and UI overlays to settle
+            delay(5000) // Pause for map tiles, camera animations, and UI overlays to settle
 
             val screenshotBitmap = captureScreenshot(screenshotFilename)
             verifyScreenshotWithGemini(screenshotBitmap, prompt)

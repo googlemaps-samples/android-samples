@@ -29,8 +29,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.example.kotlindemos.BuildConfig
-import com.google.maps.android.visualtesting.GeminiVisualTestHelper
-import org.junit.After
+import com.google.maps.android.testing.visual.GeminiVisualTestHelper
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import java.io.File
@@ -44,11 +43,6 @@ abstract class BaseVisualVerificationTest {
     protected val uiDevice: UiDevice = UiDevice.getInstance(instrumentation)
     protected val context: Context = instrumentation.targetContext
     protected val helper = GeminiVisualTestHelper()
-
-    @After
-    fun tearDown() {
-        helper.close()
-    }
 
     protected val geminiApiKey: String? by lazy {
         try {

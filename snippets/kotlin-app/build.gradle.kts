@@ -76,7 +76,9 @@ dependencies {
     implementation(libs.material)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
-    androidTestImplementation(project(":visual-testing"))
+    androidTestImplementation(libs.maps.testing.visual) {
+        exclude(group = "com.google.maps.android", module = "maps-testing-golden")
+    }
     androidTestImplementation(libs.uiautomator)
     // [END_EXCLUDE]
 
