@@ -150,7 +150,8 @@ public class MapInitSnippets {
                     "What it does: Enables Lite Mode on GoogleMapOptions to render a lightweight static map image.\nHow to see the effect: The map renders as a low-memory static image optimized for performance-constrained lists.")
     public void liteMode() {
         // [START maps_android_lite_mode_options]
-        GoogleMapOptions options = new GoogleMapOptions().liteMode(true);
+        GoogleMapOptions options =
+                new GoogleMapOptions().liteMode(true).mapColorScheme(MapColorScheme.LIGHT);
         // [END maps_android_lite_mode_options]
     }
 

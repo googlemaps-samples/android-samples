@@ -163,6 +163,7 @@ class MapInitSnippets(private val context: Context, private val map: TrackedMap)
         // [START maps_android_lite_mode_options]
         val options = GoogleMapOptions()
             .liteMode(true)
+            .mapColorScheme(MapColorScheme.LIGHT)
         // [END maps_android_lite_mode_options]
     }
 
