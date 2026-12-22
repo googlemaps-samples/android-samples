@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.1](https://github.com/googlemaps-samples/android-samples/compare/v2.3.0...v2.3.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **snippets:** set MapColorScheme.LIGHT for lite mode maps ([#2492](https://github.com/googlemaps-samples/android-samples/issues/2492)) ([24b2fb1](https://github.com/googlemaps-samples/android-samples/commit/24b2fb17b977661d10fd1bbef8dc221c5c325331))
+
 ## [2.3.0](https://github.com/googlemaps-samples/android-samples/compare/v2.2.0...v2.3.0) (2026-12-15)
 
 
