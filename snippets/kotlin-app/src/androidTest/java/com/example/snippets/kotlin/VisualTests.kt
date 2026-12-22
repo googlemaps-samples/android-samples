@@ -5,7 +5,7 @@
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -16,12 +16,49 @@
 
 package com.example.snippets.kotlin
 
+import android.content.Intent
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Until
+import com.google.maps.android.testing.visual.BaseVisualTest
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class VisualTests : BaseVisualTest() {
+
+    private fun launchSnippetActivity(groupTitle: String, snippetTitle: String) {
+        val intent = Intent(context, MapActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            putExtra("group_title", groupTitle)
+            putExtra(MapActivity.EXTRA_SNIPPET_TITLE, snippetTitle)
+        }
+        context.startActivity(intent)
+
+        uiDevice.wait(Until.hasObject(By.pkg(context.packageName).depth(0)), 10_000)
+        val found = uiDevice.wait(Until.hasObject(By.desc("MapLoaded")), 60_000)
+        assertTrue("Map did not load within 60 seconds", found)
+        waitForMapRendering(timeoutSeconds = 5)
+    }
+
+    private fun launchAndVerifySnippet(
+        groupTitle: String,
+        snippetTitle: String,
+        screenshotFilename: String,
+        prompt: String,
+    ) = runBlocking {
+        launchSnippetActivity(groupTitle, snippetTitle)
+        delay(2000)
+        val screenshotBitmap = captureScreenshot(screenshotFilename)
+        verifyScreenshotWithGoldenFallback(
+            testName = screenshotFilename.removeSuffix(".png"),
+            screenshotBitmap = screenshotBitmap,
+            prompt = prompt,
+        )
+    }
 
     @Test
     fun verifyCameraSnippet() {
@@ -42,37 +79,23 @@ class VisualTests : BaseVisualTest() {
     // Gemini prompt text in a raw string: wrapping it would change the prompt.
     @Suppress("ktlint:standard:max-line-length")
     @Test
-    fun verifySettingBoundariesSnippet() {
-        kotlinx.coroutines.runBlocking {
-            val intent = android.content.Intent(context, MapActivity::class.java).apply {
-                addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                putExtra("group_title", "Camera")
-                putExtra(MapActivity.EXTRA_SNIPPET_TITLE, "2. Fit Camera To Bounds (Australia)")
-            }
-            context.startActivity(intent)
+    fun verifySettingBoundariesSnippet() = runBlocking {
+        launchSnippetActivity("Camera", "2. Fit Camera To Bounds (Australia)")
+        delay(3000) // Settle map camera on Australia bounds
 
-            uiDevice.wait(
-                androidx.test.uiautomator.Until.hasObject(
-                    androidx.test.uiautomator.By.pkg(context.packageName).depth(0),
-                ),
-                10000,
-            )
-            waitForMapRendering(60)
-            kotlinx.coroutines.delay(3000) // Settle map camera on Australia bounds
+        val screenshotBitmap = captureScreenshot("setting_boundaries_screenshot.png")
+        verifyScreenshotWithGoldenFallback(
+            testName = "setting_boundaries_screenshot",
+            screenshotBitmap = screenshotBitmap,
+            prompt = """
+                Please act as a UI tester and analyze this screenshot to verify the application is rendering geographic camera boundaries.
+                Check the image against the following criteria:
+                1. Confirm that a Google Map is visible with the camera framed around the continent of Australia (rect bounds SW -44, 113 to NE -10, 154).
+                2. Confirm that the camera is NOT zoomed in tightly on a single city or artificially blocked by zoom constraints, but rather shows the entire Australian continent fitting cleanly within the map viewport.
 
-            val screenshotBitmap = captureScreenshot("setting_boundaries_screenshot.png")
-            verifyScreenshotWithGemini(
-                screenshotBitmap,
-                """
-                    Please act as a UI tester and analyze this screenshot to verify the application is rendering geographic camera boundaries.
-                    Check the image against the following criteria:
-                    1. Confirm that a Google Map is visible with the camera framed around the continent of Australia (rect bounds SW -44, 113 to NE -10, 154).
-                    2. Confirm that the camera is NOT zoomed in tightly on a single city or artificially blocked by zoom constraints, but rather shows the entire Australian continent fitting cleanly within the map viewport.
-
-                    If all criteria are met, reply with "PASSED".
-                """.trimIndent(),
-            )
-        }
+                If all criteria are met, reply with "PASSED".
+            """.trimIndent(),
+        )
     }
 
     @Test
@@ -244,39 +267,25 @@ class VisualTests : BaseVisualTest() {
     // Gemini prompt text in a raw string: wrapping it would change the prompt.
     @Suppress("ktlint:standard:max-line-length")
     @Test
-    fun verifyMarkerDraggableSnippet() {
-        kotlinx.coroutines.runBlocking {
-            val intent = android.content.Intent(context, MapActivity::class.java).apply {
-                addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                putExtra("group_title", "Markers")
-                putExtra(MapActivity.EXTRA_SNIPPET_TITLE, "2. Draggable Marker")
-            }
-            context.startActivity(intent)
+    fun verifyMarkerDraggableSnippet() = runBlocking {
+        launchSnippetActivity("Markers", "2. Draggable Marker")
+        delay(4000) // Settle map camera on Perth
 
-            uiDevice.wait(
-                androidx.test.uiautomator.Until.hasObject(
-                    androidx.test.uiautomator.By.pkg(context.packageName).depth(0),
-                ),
-                10000,
-            )
-            waitForMapRendering(60)
-            kotlinx.coroutines.delay(4000) // Settle map camera on Perth
+        // Drag marker pin from location A (center of screen) to location B (top right)
+        val centerX = uiDevice.displayWidth / 2
+        val centerY = uiDevice.displayHeight / 2
+        uiDevice.drag(centerX, centerY, centerX + 300, centerY - 400, 40)
+        delay(3000) // Wait for drag completion
 
-            // Drag marker pin from location A (center of screen) to location B (top right)
-            val centerX = uiDevice.displayWidth / 2
-            val centerY = uiDevice.displayHeight / 2
-            uiDevice.drag(centerX, centerY, centerX + 300, centerY - 400, 40)
-            kotlinx.coroutines.delay(3000) // Wait for drag completion
-
-            val screenshotBitmap = captureScreenshot("marker_draggable_screenshot.png")
-            verifyScreenshotWithGemini(
-                screenshotBitmap,
-                """
-                    Please act as a UI tester and analyze this screenshot to verify a draggable map marker interaction.
-                    Confirm that a map is visible showing a marker pin located away from the center (at location B after being dragged).
-                    If the marker pin is visible, reply with "PASSED".
-                """.trimIndent(),
-            )
-        }
+        val screenshotBitmap = captureScreenshot("marker_draggable_screenshot.png")
+        verifyScreenshotWithGoldenFallback(
+            testName = "marker_draggable_screenshot",
+            screenshotBitmap = screenshotBitmap,
+            prompt = """
+                Please act as a UI tester and analyze this screenshot to verify a draggable map marker interaction.
+                Confirm that a map is visible showing a marker pin located away from the center (at location B after being dragged).
+                If the marker pin is visible, reply with "PASSED".
+            """.trimIndent(),
+        )
     }
 }

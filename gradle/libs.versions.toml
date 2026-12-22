@@ -56,6 +56,7 @@ hilt = "2.61"
 # Testing
 espresso = "3.7.0"
 junit = "4.13.2"
+mapsTesting = "1.0.0"
 mockito = "6.4.0"
 robolectric = "4.18.1"
 androidxTestOrchestrator = "1.6.1"
@@ -148,6 +149,9 @@ androidx-test-rules = { module = "androidx.test:rules", version.ref = "androidxT
 ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutinesTest" }
+maps-testing-golden = { module = "com.google.maps.android:maps-testing-golden", version.ref = "mapsTesting" }
+maps-testing-robolectric = { module = "com.google.maps.android:maps-testing-robolectric", version.ref = "mapsTesting" }
+maps-testing-visual = { module = "com.google.maps.android:maps-testing-visual", version.ref = "mapsTesting" }
 mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version.ref = "mockito" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 truth = { group = "com.google.truth", name = "truth", version.ref = "truth" }

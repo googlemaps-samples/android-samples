@@ -30,8 +30,7 @@ snippets/<app-module>/src/androidTest/java/com/example/snippets/<lang>/
 │   ├── CloudCustomizationSnippetsTest.<kt|java>   # Map ID & Cloud styling checks
 │   └── StreetViewSnippetsTest.<kt|java>           # Panorama gestures, animations, & events checks
 └── visual/
-    ├── BaseVisualTest.<kt|java>                   # Screenshot capture & Gemini helper setup
-    └── <CapabilityGroup>VisualTest.<kt|java>      # Dedicated LLM visual regression tests (if needed)
+    └── <CapabilityGroup>VisualTest.<kt|java>      # Extends com.google.maps.android.testing.visual.BaseVisualTest (maps-testing-visual)
 ```
 
 ### Rule 2: Strict Separation of Deterministic vs. LLM Visual Tests
