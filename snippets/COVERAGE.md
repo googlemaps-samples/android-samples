@@ -229,7 +229,7 @@ This matrix ensures that every critical feature in the Maps SDK (2D) is actively
 - `setTrafficEnabled`:
   - [kotlin-app/src/main/java/com/example/snippets/kotlin/TrackedMap.kt:140](kotlin-app/src/main/java/com/example/snippets/kotlin/TrackedMap.kt#L140) (Tag: `No Tag`)
   - [kotlin-app/src/main/java/com/example/snippets/kotlin/TrackedMap.kt:223](kotlin-app/src/main/java/com/example/snippets/kotlin/TrackedMap.kt#L223) (Tag: `No Tag`)
-  - [kotlin-app/src/main/java/com/example/snippets/kotlin/snippets/MapInitSnippets.kt](kotlin-app/src/main/java/com/example/snippets/kotlin/snippets/MapInitSnippets.kt#L223-L225) (Tag: `maps_android_traffic_layer`)
+  - [kotlin-app/src/main/java/com/example/snippets/kotlin/snippets/MapInitSnippets.kt](kotlin-app/src/main/java/com/example/snippets/kotlin/snippets/MapInitSnippets.kt#L224-L226) (Tag: `maps_android_traffic_layer`)
 
 ### `GoogleMapKt`
 - `cameraIdleEvents`:
@@ -625,7 +625,7 @@ The following non-getter/setter APIs currently have `0` occurrences within this 
 - `setTrafficEnabled`:
   - [java-app/src/main/java/com/example/snippets/java/TrackedMap.java:181](java-app/src/main/java/com/example/snippets/java/TrackedMap.java#L181) (Tag: `No Tag`)
   - [java-app/src/main/java/com/example/snippets/java/TrackedMap.java:307](java-app/src/main/java/com/example/snippets/java/TrackedMap.java#L307) (Tag: `No Tag`)
-  - [java-app/src/main/java/com/example/snippets/java/snippets/MapInitSnippets.java](java-app/src/main/java/com/example/snippets/java/snippets/MapInitSnippets.java#L209-L211) (Tag: `maps_android_traffic_layer`)
+  - [java-app/src/main/java/com/example/snippets/java/snippets/MapInitSnippets.java](java-app/src/main/java/com/example/snippets/java/snippets/MapInitSnippets.java#L210-L212) (Tag: `maps_android_traffic_layer`)
 
 ### `GroundOverlay`
 - `getBearing`: ❌ No coverage
