@@ -92,7 +92,7 @@ dependencies {
     // first add the following to your gradle/libs.versions.toml file:
     //
     // [versions]
-    // mapsCompose = "8.4.0"
+    // mapsCompose = "10.1.0"
     //
     // [libraries]
     // maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "mapsCompose" }
@@ -101,7 +101,7 @@ dependencies {
     implementation(libs.maps.compose)
     // If your project does not use a version catalog, you can use the following dependency instead:
     //
-    //    implementation("com.google.maps.android:maps-compose:8.4.0")
+    //    implementation("com.google.maps.android:maps-compose:10.1.0")
 }
 // [END maps_android_compose_dependency]
 
