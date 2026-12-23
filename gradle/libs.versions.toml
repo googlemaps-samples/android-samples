@@ -12,24 +12,24 @@ javaVersion = "17"
 # Kotlin & Coroutines
 kotlin = "2.5.0"
 kotlinxCoroutinesTest = "1.11.0"
-kotlinxDatetime = "0.8.0"
-ksp = "2.3.15"
+kotlinxDatetime = "0.9.1"
+ksp = "2.3.16"
 
 # AndroidX Core & Jetpack
-activity = "1.13.0"
-activityKtx = "1.13.0"
+activity = "1.13.1"
+activityKtx = "1.13.1"
 androidxJunit = "1.3.0" # Test ext
 appcompat = "1.8.0"
 cardview = "1.0.0"
 constraintlayout = "2.2.2"
-coreKtx = "1.19.1"
+coreKtx = "1.20.0"
 lifecycle = "2.11.1"
 multidex = "2.0.1"
 navigation = "2.10.2"
 recyclerview = "1.4.0"
 
 # Jetpack Compose
-compose = "1.12.1"
+compose = "1.13.1"
 composeBom = "2026.12.00"
 hiltNavigationCompose = "1.4.0"
 material = "1.14.0" # View-based Material
@@ -37,8 +37,8 @@ material3 = "1.5.0"
 materialIconsExtended = "1.7.8"
 
 # Google Maps & Places
-mapsCompose = "9.0.1"
-mapsUtils = "7.0.1"
+mapsCompose = "10.1.0"
+mapsUtils = "8.1.0"
 places = "6.1.0"
 playServicesLocation = "21.4.0"
 playServicesMaps = "20.1.0"
@@ -72,7 +72,7 @@ firebaseDatabase = "23.0.1"
 # Third Party
 easypermissions = "3.0.0"
 volley = "1.2.1"
-ktor = "3.6.2"
+ktor = "3.6.3"
 kotlinxSerialization = "1.13.0"
 
 # Code formatting
