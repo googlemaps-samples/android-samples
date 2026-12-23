@@ -61,6 +61,10 @@ android {
     testOptions {
         // Each test runs in its own process, so a crashing demo does not abort the rest of the run.
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+        }
     }
 
     lint {
@@ -84,6 +88,10 @@ dependencies {
 
     // Tests
     testImplementation(libs.junit)
+    testImplementation(libs.ext.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.truth)
+    testImplementation(libs.maps.testing.robolectric)
     androidTestImplementation(libs.espresso.idling.resource)
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
