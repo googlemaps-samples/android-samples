@@ -38,7 +38,7 @@ materialIconsExtended = "1.7.8"
 
 # Google Maps & Places
 mapsCompose = "9.0.1"
-mapsUtils = "7.0.1"
+mapsUtils = "8.0.0"
 places = "6.1.0"
 playServicesLocation = "21.4.0"
 playServicesMaps = "20.1.0"
